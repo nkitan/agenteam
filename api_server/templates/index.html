@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Agent AI Orchestration System</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <h1>Multi-Agent AI Orchestration System</h1>
+        <div class="provider-info">
+            <span id="provider-badge">Connecting...</span>
+        </div>
+    </header>
+
+    <main>
+        <section id="input-area" class="card">
+            <h2>Project Request</h2>
+            <div class="form-group">
+                <label for="initial-request">Enter your initial project request:</label>
+                <textarea id="initial-request" rows="5" placeholder="Describe your project idea here..."></textarea>
+            </div>
+            <div class="button-group">
+                <button id="load-example-btn">Load Example</button>
+                <button id="clear-request-btn">Clear</button>
+                <button id="start-project-btn" class="primary-btn">Start Project Definition</button>
+            </div>
+        </section>
+
+        <section id="pm-interaction-area" class="card hidden">
+            <h2>Project Manager Interaction</h2>
+            <div class="form-group">
+                <label for="pm-questions">Project Manager Agent Questions:</label>
+                <div id="pm-questions" class="output-box"></div>
+            </div>
+            <div class="form-group">
+                <label for="user-answers">Your Answers:</label>
+                <textarea id="user-answers" rows="5" placeholder="Provide your answers to the PM's questions here..."></textarea>
+            </div>
+            <div class="button-group">
+                <button id="clear-answers-btn">Clear Answers</button>
+                <button id="submit-answers-btn" class="primary-btn">Submit Answers to PM</button>
+            </div>
+        </section>
+
+        <section id="results-area" class="card hidden">
+            <h2>System Architect Output</h2>
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="full-output">Full Output</button>
+                <button class="tab-btn" data-tab="dependencies">Dependencies</button>
+            </div>
+            <div id="full-output" class="tab-content active">
+                <div id="architect-output" class="output-box code-font"></div>
+            </div>
+            <div id="dependencies" class="tab-content">
+                <div id="dependencies-output" class="output-box"></div>
+            </div>
+            <div class="button-group">
+                <button id="copy-output-btn">Copy to Clipboard</button>
+                <button id="new-project-btn" class="primary-btn">Start New Project</button>
+            </div>
+        </section>
+
+        <section id="status-area" class="card">
+            <h2>Status</h2>
+            <div id="status-message">Ready</div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Multi-Agent AI Orchestration System - MVP Version</p>
+    </footer>
+
+    <script src="/static/script.js" defer></script>
+</body>
+</html>

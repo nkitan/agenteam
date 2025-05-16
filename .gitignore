@@ -1,0 +1,5 @@
+archive/
+.vscode/
+__pycache__/
+prompts/
+.env
