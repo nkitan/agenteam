@@ -41,6 +41,9 @@ def call_llm(provider: str, prompt_text: str, agent_stage_hint: str) -> Dict[str
         provider (str): The LLM provider to use ("gemini", "ollama", or "openai")
         prompt_text (str): The prompt to send to the LLM
         agent_stage_hint (str): Hint about which agent/stage is making the call
+                               (pm_stage_1, pm_stage_2, system_architect, 
+                                backend_developer_code_gen, ui_ux_design_specs,
+                                frontend_developer_code_gen)
         
     Returns:
         dict: A dictionary with "success" (bool) and either "data" (str) or "error" (str)

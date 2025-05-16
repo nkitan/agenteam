@@ -1,0 +1,218 @@
+You are an expert AI Coding Agent specializing in Python application development. Your task is to generate the Python source code for an Advanced Multi-Agent AI Orchestration System. This system will feature sophisticated agent interaction, including:
+
+Dynamic task delegation by the PM and System Architect.
+
+Code generation by Backend and Frontend Developer agents.
+
+A mechanism for the Frontend Developer to request design input from the UI/UX Designer.
+
+Explicit inter-agent task dependency management.
+
+Active use of shared memory for all inter-agent data exchange.
+
+A strategy for detecting and reporting potential deadlocks.
+It will use a web-based GUI and integrate with real LLM APIs (Google Gemini, local Ollama, and OpenAI).
+
+I. Overall System Objective (Advanced Version with Dependencies):
+
+The user interacts with a web GUI, submitting an initial project request.
+
+The Project Manager (PM) AI Agent analyzes this request, asks clarifying questions, and then decides which primary agent (typically System Architect) should handle the next phase, formulating a detailed task.
+
+The System Architect (SA) AI Agent receives the task, produces a system design, and explicitly delegates specific implementation tasks to Backend_Developer_Agent and Frontend_Developer_Agent, potentially specifying dependencies between these delegated tasks or on its own design completion.
+
+The Backend_Developer_Agent and Frontend_Developer_Agent receive their tasks. They will fetch necessary inputs (e.g., SA specifications, outputs from other completed tasks they depend on) from shared memory. They generate code and write their output (the generated code) back to shared memory, associated with their task ID.
+
+The Frontend_Developer_Agent can declare a dependency on the UI_UX_Designer_Agent by outputting a special request.
+
+The UI_UX_Designer_Agent receives design requests, fetches context from shared memory, and writes its output (design specifications) to shared memory.
+
+The Orchestrator manages this entire workflow:
+
+Task creation with explicit depends_on fields (listing IDs of prerequisite tasks).
+
+State management (pending, ready_to_process, processing, needs_ui_ux_input, completed, error, blocked).
+
+Dependency-aware task scheduling: Only moves tasks to ready_to_process if all their dependencies are completed.
+
+Deadlock Detection: If there are pending/blocked tasks but no tasks are ready_to_process or processing, the orchestrator will flag a potential deadlock or unresolvable dependency cycle and report this to the GUI.
+
+Ensures task inputs are populated from shared memory based on completed dependencies.
+
+Routes all outputs to shared memory and makes them available to the GUI.
+
+The system uses in-memory shared storage (for this version), makes calls to configured LLM services, and returns all outputs and task statuses as JSON to the web GUI.
+
+II. Long-Term Vision and Future Considerations (Context for Design):
+(This section remains crucial for guiding architectural choices towards a fully comprehensive, collaborative multi-agent AI platform for software development, including an expanded agent ecosystem, OpenMemory/MCP, full SDLC support, etc.)
+
+Expanded Agent Ecosystem.
+
+Dynamic and Complex Workflows.
+
+Sophisticated Shared Memory/Context Management (OpenMemory/MCP).
+
+Real LLM Integration and Flexibility.
+
+Full Software Development Lifecycle Support.
+
+Modular and Extensible Design.
+
+III. V2+ Feature Implementation (Scope for this Iteration):
+This version implements more advanced features:
+
+Enhanced PM Delegation.
+
+Active SA Delegation with Dependency Specification.
+
+New Frontend_Developer_Agent & Backend_Developer_Agent generating code.
+
+Frontend to UI/UX Interaction with Dependency.
+
+Granular Task Management with explicit depends_on and states like ready_to_process, blocked.
+
+Deadlock Detection and Reporting.
+
+Systematic use of Shared Memory for all inter-agent data.
+
+GUI Enhancements: Display task dependencies, clearer status, deadlock warnings.
+
+IV. Core Python Modules (API Server) and Web Components (GUI Client) to Implement:
+
+A. API Server (Python/Flask):
+
+main.py (or app.py):
+
+Flask API server entry point. Enables CORS.
+
+Defines API endpoints. Mechanism to choose LLM provider. Serves static GUI files.
+
+orchestrator.py:
+
+Class Orchestrator.
+
+Task Management:
+
+Maintains self.tasks list. Task dictionary: {"id": task_id, "agent_name": "AgentName", "status": "pending/ready_to_process/processing/needs_ui_ux_input/completed/error/blocked", "description": "Task Description", "input_data_keys": ["task_id_of_input1", "shared_memory_key_for_general_context"], "depends_on": [prerequisite_task_id1, prerequisite_task_id2], "output_key_in_shared_memory": "output_task_X", "output_content": None, "delegated_from_task_id": None, "ui_ux_request_fulfilled": False}.
+
+input_data_keys will guide the orchestrator on what to fetch from shared memory for the agent.
+
+output_key_in_shared_memory defines where the agent's output will be stored.
+
+Dependency Parsing & Delegation Logic:
+
+Parses @AgentName - Task Description [NEEDS output_task_Y, output_task_Z] to create new tasks, extracting dependencies.
+
+Scheduling Loop / Event-Driven Processing:
+
+A core loop or event handler (process_pending_tasks or similar) that iterates through tasks:
+
+Identifies tasks whose depends_on tasks are all completed. Change their status to ready_to_process.
+
+Picks a ready_to_process task. Change status to processing.
+
+Prepare current_task_input_data: Fetch data from shared_memory using the input_data_keys and outputs of completed dependent tasks (e.g., shared_memory.get_data(tasks[dep_id].output_key_in_shared_memory)).
+
+Call llm_service.call_llm(...) with the agent's prompt, providing the current_task_input_data.
+
+On LLM response: Store output in shared_memory under task.output_key_in_shared_memory. Update task status to completed (or error).
+
+Handle the @UI_UX_Designer_Request sub-workflow as previously defined, creating dependent tasks.
+
+Deadlock Detection: After a full pass of trying to schedule tasks, if there are tasks not completed or error, but no tasks are ready_to_process or processing, flag a potential deadlock. Store this status in shared memory for the GUI.
+
+Workflow Methods:
+
+initiate_project(initial_request_text): Creates initial PM task.
+
+process_pm_clarifications(user_answers_text, original_initial_request):
+
+PM task (Stage 2) output (JSON from PM) will specify chosen_agent_for_next_phase and detailed_task_brief_for_chosen_agent.
+
+Create task for this chosen agent (e.g., SA). This task's input_data_keys would point to where the PM's brief is stored in shared memory.
+
+The orchestrator then continues its scheduling loop, which will eventually pick up the SA task.
+
+When SA task completes, its output (design and delegated tasks with dependencies) is parsed. New tasks for Backend/Frontend/UIUX are created with their specified depends_on fields populated.
+
+The orchestrator's main role becomes managing the task list and their states based on dependencies and LLM completions, rather than a fixed sequence of calls.
+
+llm_service.py:
+
+Function: call_llm(provider: str, prompt_text: str, agent_name_hint: str) -> dict.
+
+Handles Gemini, Ollama, OpenAI. Configuration as before.
+
+shared_memory.py:
+
+Class SharedMemory (in-memory dictionary).
+
+Crucially, all significant outputs from agents (PM's brief, SA's design, delegated task descriptions, generated code, UI/UX specs) are stored here, typically keyed by the task_id that produced them (or the task.output_key_in_shared_memory).
+
+Methods: set_data(key: str, value: any), get_data(key: str) -> any, get_all_tasks_outputs(task_ids: list) -> dict.
+
+agent_prompts.py:
+
+General Instruction for all agent prompts: "When you complete your task, your output will be stored in shared memory. If you have specific data requirements from other tasks, ensure these are clearly derivable from your delegated task description or standard project context (like overall requirements or System Architect's design document, which will be made available to you from shared memory)."
+
+PM_AGENT_PROMPT_STAGE_1_TEMPLATE: (Same)
+
+PM_AGENT_PROMPT_STAGE_2_TEMPLATE: (Same JSON output specifying chosen_agent_for_next_phase and detailed_task_brief_for_chosen_agent). The brief itself should be written to shared memory.
+
+SYSTEM_ARCHITECT_PROMPT_TEMPLATE:
+
+Instruction: "Your design document will be stored in shared memory. When delegating tasks, if a task depends on a specific part of your design or another delegated task's completion, clearly state this. For example: @Backend_Developer_Agent - Implement user API [NEEDS UserDBSchema from SA_Design_Output, AuthNModule_BE_Task_Output] (The orchestrator will translate SA_Design_Output to the SA task's output key and AuthNModule_BE_Task_Output to the relevant backend task's output key). For now, keep dependency declaration simple: @AgentName - Task Description [NEEDS output_of_task_id_X] or rely on the orchestrator to infer dependencies based on sequential delegation for MVP."
+
+(The prompt for the AI coding agent building the orchestrator will need to clarify if it should implement parsing of [NEEDS ...] or if the orchestrator should just set dependencies based on the order of delegation from a single agent for now. For this iteration, let's assume SA delegates a set of tasks, and if they have internal order, SA should list them in that order, and orchestrator can chain them or SA can say "Task B depends on Task A" and Orchestrator creates that link.)
+
+Modify to ensure SA's delegated tasks are clearly parsable.
+
+BACKEND_DEVELOPER_PROMPT_TEMPLATE:
+
+Instruction: "You will be provided with relevant sections from the System Architect's design and the specific task description from shared memory. Your generated code will be stored in shared memory."
+
+FRONTEND_DEVELOPER_PROMPT_TEMPLATE:
+
+Instruction: "You will receive SA specs, your task, and potentially UI/UX guidelines from shared memory. Your code goes to shared memory. If requesting UI/UX input, your current task will pause, and their input will be provided back to you from shared memory."
+
+UI_UX_DESIGNER_PROMPT_TEMPLATE:
+
+Instruction: "Your inputs (project context, specific request) will come from shared memory. Your design specifications will be written to shared memory."
+
+B. GUI Client (HTML/CSS/JavaScript):
+
+static/script.js:
+
+Handles API calls.
+
+DOM Manipulation:
+
+Display list of all tasks with id, agent_name, description, status, depends_on (list of task IDs).
+
+Clearly show outputs (code, design specs) associated with completed tasks, fetched from the comprehensive state update from the orchestrator.
+
+Display any deadlock/blocked status messages from the orchestrator.
+
+templates/index.html:
+
+Structure to accommodate more detailed task lists and outputs.
+
+V. Code Quality Requirements:
+
+Modularity & Extensibility: Especially in the orchestrator's task scheduling and dependency resolution logic.
+
+Readability, Error Handling, Pythonic Code/Web Standards: As before.
+
+Libraries: Flask, Flask-CORS, google-generativeai, ollama, openai.
+
+VI. Deliverables:
+
+Python files for API server; HTML/CSS/JS for GUI.
+
+Successful end-to-end flow demonstrating dependency handling (e.g., SA delegates to BE and FE; FE might depend on BE for API endpoint info before generating a form that calls it, or FE requests UI/UX input).
+
+Demonstration of deadlock detection message in GUI if a circular or unresolvable dependency is manually introduced or occurs.
+
+Clear instructions for setup and running.
+
+This is a detailed specification for the Advanced System with Dependency Management. Please generate the Python, HTML, and JavaScript code.

@@ -20,11 +20,11 @@ from flask import Flask, request, jsonify, render_template, send_from_directory
 from flask_cors import CORS
 
 # Load environment variables from .env file
-import load_env
+from api_server import load_env
 load_env.load_dotenv()
 
-from orchestrator import Orchestrator
-from shared_memory import memory
+from api_server.orchestrator_v2 import Orchestrator
+from api_server.shared_memory import memory
 
 # Set up logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
@@ -89,7 +89,7 @@ def start_project():
             }), 400
         
         # Process the initial request
-        result = orchestrator.process_initial_request(initial_request)
+        result = orchestrator.initiate_project(initial_request)
         
         if result["success"]:
             return jsonify(result), 200
@@ -117,8 +117,18 @@ def submit_answers():
     {
         "success": true/false,
         "data": {
-            "architect_output": "System Architect's design text",
-            "dependencies": ["@AgentName - Dependency description", ...]
+            "tasks": [
+                {
+                    "id": "task_id",
+                    "agent": "AgentName",
+                    "status": "pending|processing|completed|error",
+                    "description": "Task description",
+                    "input_data": {...},
+                    "output": "Agent output text",
+                    "dependencies_from": "parent_task_id"
+                },
+                ...
+            ]
         }
         OR
         "error": "Error message"
@@ -141,8 +151,11 @@ def submit_answers():
                 "error": "User answers cannot be empty"
             }), 400
         
+        # Get the initial request from shared memory
+        initial_request = memory.get_data("initial_request") or ""
+        
         # Process the user's answers
-        result = orchestrator.process_user_answers(user_answers)
+        result = orchestrator.process_pm_clarifications(user_answers, initial_request)
         
         if result["success"]:
             return jsonify(result), 200
@@ -170,7 +183,18 @@ def get_project_state():
             "user_answers": "...",
             "pm_structured_requirements": "...",
             "architect_output": "...",
-            "dependencies": [...]
+            "tasks": [
+                {
+                    "id": "task_id",
+                    "agent": "AgentName",
+                    "status": "pending|processing|completed|error",
+                    "description": "Task description",
+                    "input_data": {...},
+                    "output": "Agent output text",
+                    "dependencies_from": "parent_task_id"
+                },
+                ...
+            ]
         }
     }
     """
@@ -183,6 +207,71 @@ def get_project_state():
     
     except Exception as e:
         logger.error(f"Error in get_project_state: {str(e)}", exc_info=True)
+        return jsonify({
+            "success": False,
+            "error": f"Server error: {str(e)}"
+        }), 500
+
+@app.route('/api/update_code', methods=['POST'])
+def update_code():
+    """
+    API endpoint to update code for a specific task.
+    
+    Expects JSON with:
+    {
+        "task_id": "task_id",
+        "updated_code": "Updated code content"
+    }
+    
+    Returns JSON with:
+    {
+        "success": true,
+        "message": "Code updated successfully"
+    }
+    OR
+    {
+        "success": false,
+        "error": "Error message"
+    }
+    """
+    try:
+        data = request.json
+        
+        if not data or 'task_id' not in data or 'updated_code' not in data:
+            return jsonify({
+                "success": False,
+                "error": "Missing 'task_id' or 'updated_code' in request body"
+            }), 400
+        
+        task_id = data['task_id']
+        updated_code = data['updated_code']
+        
+        # Find the task in the orchestrator
+        task = None
+        for t in orchestrator.tasks:
+            if t['id'] == task_id:
+                task = t
+                break
+        
+        if not task:
+            return jsonify({
+                "success": False,
+                "error": f"Task with ID {task_id} not found"
+            }), 404
+        
+        # Update the task's output content
+        task['output_content'] = updated_code
+        
+        # Update the shared memory
+        memory.set_data(task['output_key_in_shared_memory'], updated_code)
+        
+        return jsonify({
+            "success": True,
+            "message": "Code updated successfully"
+        }), 200
+    
+    except Exception as e:
+        logger.error(f"Error in update_code: {str(e)}", exc_info=True)
         return jsonify({
             "success": False,
             "error": f"Server error: {str(e)}"

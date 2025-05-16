@@ -1,0 +1,5 @@
+"""
+Multi-Agent AI Orchestration System - API Server Package
+"""
+
+__version__ = "0.2.0"

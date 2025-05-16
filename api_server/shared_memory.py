@@ -52,6 +52,24 @@ class SharedMemory:
     def clear_data(self):
         """Clear all stored data."""
         self._data.clear()
+        
+    def get_all_tasks_outputs(self, task_ids):
+        """
+        Get the outputs of multiple tasks by their IDs.
+        
+        Args:
+            task_ids (list): List of task IDs
+            
+        Returns:
+            dict: A dictionary mapping task IDs to their outputs
+        """
+        outputs = {}
+        for task_id in task_ids:
+            output_key = f"output_task_{task_id}"
+            output = self.get_data(output_key)
+            if output is not None:
+                outputs[task_id] = output
+        return outputs
 
 # Create a singleton instance
 memory = SharedMemory()

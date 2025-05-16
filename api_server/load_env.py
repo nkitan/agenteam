@@ -11,16 +11,20 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-def load_dotenv(env_file='.env'):
+def load_dotenv(env_file=None):
     """
     Load environment variables from a .env file.
     
     Args:
-        env_file (str): Path to the .env file (default: '.env')
+        env_file (str, optional): Path to the .env file. If None, will look in the api_server directory.
         
     Returns:
         bool: True if the .env file was loaded successfully, False otherwise
     """
+    if env_file is None:
+        # Get the directory of this file
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        env_file = os.path.join(current_dir, '.env')
     try:
         if not os.path.exists(env_file):
             logger.warning(f".env file not found at {env_file}")

@@ -45,16 +45,24 @@
         </section>
 
         <section id="results-area" class="card hidden">
-            <h2>System Architect Output</h2>
+            <h2>Project Progress & Outputs</h2>
             <div class="tabs">
-                <button class="tab-btn active" data-tab="full-output">Full Output</button>
-                <button class="tab-btn" data-tab="dependencies">Dependencies</button>
+                <button class="tab-btn active" data-tab="full-output">System Architect</button>
+                <button class="tab-btn" data-tab="tasks">Tasks & Outputs</button>
+                <button class="tab-btn" data-tab="code-output">Generated Code</button>
+                <button class="tab-btn" data-tab="design-output">Design Specs</button>
             </div>
             <div id="full-output" class="tab-content active">
                 <div id="architect-output" class="output-box code-font"></div>
             </div>
-            <div id="dependencies" class="tab-content">
-                <div id="dependencies-output" class="output-box"></div>
+            <div id="tasks" class="tab-content">
+                <div id="tasks-list" class="output-box"></div>
+            </div>
+            <div id="code-output" class="tab-content">
+                <div id="code-snippets" class="output-box code-font"></div>
+            </div>
+            <div id="design-output" class="tab-content">
+                <div id="design-specs" class="output-box"></div>
             </div>
             <div class="button-group">
                 <button id="copy-output-btn">Copy to Clipboard</button>
@@ -69,7 +77,7 @@
     </main>
 
     <footer>
-        <p>Multi-Agent AI Orchestration System - MVP Version</p>
+        <p>Multi-Agent AI Orchestration System - Evolved Version</p>
     </footer>
 
     <script src="/static/script.js" defer></script>

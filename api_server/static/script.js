@@ -12,7 +12,9 @@ const initialRequestTextarea = document.getElementById('initial-request');
 const pmQuestionsDiv = document.getElementById('pm-questions');
 const userAnswersTextarea = document.getElementById('user-answers');
 const architectOutputDiv = document.getElementById('architect-output');
-const dependenciesOutputDiv = document.getElementById('dependencies-output');
+const tasksListDiv = document.getElementById('tasks-list');
+const codeSnippetsDiv = document.getElementById('code-snippets');
+const designSpecsDiv = document.getElementById('design-specs');
 const statusMessageDiv = document.getElementById('status-message');
 const providerBadge = document.getElementById('provider-badge');
 
@@ -110,9 +112,17 @@ function restoreProjectState(state) {
         resultsArea.classList.remove('hidden');
     }
     
-    // Restore dependencies
-    if (state.dependencies && state.dependencies.length > 0) {
-        dependenciesOutputDiv.textContent = state.dependencies.join('\n');
+    // Display tasks if available
+    if (state.tasks && state.tasks.length > 0) {
+        displayTasks(state.tasks);
+        displayCodeSnippets(state.tasks);
+        displayDesignSpecs(state.tasks);
+        resultsArea.classList.remove('hidden');
+    }
+    
+    // Show deadlock warning if detected
+    if (state.deadlock_detected) {
+        updateStatus('⚠️ Deadlock detected in task dependencies!', true);
     }
 }
 
@@ -246,15 +256,31 @@ async function handleSubmitAnswers() {
         const data = await response.json();
         
         if (data.success) {
-            // Display architect output
-            architectOutputDiv.textContent = data.data.architect_output;
+            // Process and display tasks
+            const tasks = data.data.tasks || [];
             
-            // Display dependencies
-            if (data.data.dependencies && data.data.dependencies.length > 0) {
-                dependenciesOutputDiv.textContent = data.data.dependencies.join('\n');
+            // Get the architect output from the response data
+            const architectOutput = data.data.architect_output || '';
+            if (architectOutput) {
+                architectOutputDiv.textContent = architectOutput;
             } else {
-                dependenciesOutputDiv.textContent = 'No dependencies found.';
+                // Find the System Architect task
+                const saTask = tasks.find(task => task.agent === 'System_Architect' && task.status === 'completed');
+                if (saTask) {
+                    architectOutputDiv.textContent = saTask.output_content || 'No content available';
+                } else {
+                    architectOutputDiv.textContent = 'System Architect output not available.';
+                }
             }
+            
+            // Display all tasks
+            displayTasks(tasks);
+            
+            // Display code snippets from Backend Developer and Frontend Developer
+            displayCodeSnippets(tasks);
+            
+            // Display design specs from UI/UX Designer
+            displayDesignSpecs(tasks);
             
             // Show results area
             resultsArea.classList.remove('hidden');
@@ -262,7 +288,12 @@ async function handleSubmitAnswers() {
             // Scroll to results area
             resultsArea.scrollIntoView({ behavior: 'smooth' });
             
-            updateStatus('System Architect design generated.');
+            // Check for deadlock
+            if (data.data.deadlock_detected) {
+                updateStatus('⚠️ Deadlock detected in task dependencies!', true);
+            } else {
+                updateStatus('All tasks completed. Check the tabs for outputs.');
+            }
         } else {
             updateStatus(`Error: ${data.error}`, true);
         }
@@ -272,6 +303,593 @@ async function handleSubmitAnswers() {
     } finally {
         submitAnswersBtn.disabled = false;
     }
+}
+
+/**
+ * Display tasks in the tasks list
+ */
+function displayTasks(tasks) {
+    tasksListDiv.innerHTML = '';
+    
+    if (!tasks || tasks.length === 0) {
+        tasksListDiv.textContent = 'No tasks available.';
+        return;
+    }
+    
+    // Check for deadlock
+    if (tasks.deadlock_detected) {
+        const deadlockDiv = document.createElement('div');
+        deadlockDiv.className = 'deadlock-warning';
+        deadlockDiv.innerHTML = `
+            <h3>⚠️ Deadlock Detected</h3>
+            <p>${tasks.deadlock_info?.message || 'There are pending/blocked tasks but no tasks are ready to process.'}</p>
+        `;
+        tasksListDiv.appendChild(deadlockDiv);
+    }
+    
+    // Add a summary section
+    const summaryDiv = document.createElement('div');
+    summaryDiv.className = 'tasks-summary';
+    
+    // Count tasks by agent and status
+    const agentCounts = {};
+    const statusCounts = {
+        'pending': 0,
+        'ready_to_process': 0,
+        'processing': 0,
+        'completed': 0,
+        'error': 0,
+        'blocked': 0,
+        'needs_ui_ux_input': 0
+    };
+    
+    tasks.forEach(task => {
+        // Count by agent
+        if (!agentCounts[task.agent]) {
+            agentCounts[task.agent] = 0;
+        }
+        agentCounts[task.agent]++;
+        
+        // Count by status
+        if (statusCounts.hasOwnProperty(task.status)) {
+            statusCounts[task.status]++;
+        }
+    });
+    
+    // Create summary text
+    let summaryText = '<h3>Task Summary</h3><ul>';
+    for (const [agent, count] of Object.entries(agentCounts)) {
+        summaryText += `<li>${agent}: ${count} task(s)</li>`;
+    }
+    summaryText += '</ul>';
+    
+    summaryText += '<ul class="status-summary">';
+    for (const [status, count] of Object.entries(statusCounts)) {
+        if (count > 0) {
+            summaryText += `<li><span class="status-badge status-${status}">${status}</span>: ${count}</li>`;
+        }
+    }
+    summaryText += '</ul>';
+    
+    summaryDiv.innerHTML = summaryText;
+    tasksListDiv.appendChild(summaryDiv);
+    
+    // Create task table
+    const taskTable = document.createElement('table');
+    taskTable.className = 'tasks-table';
+    
+    // Create table header
+    const tableHeader = document.createElement('thead');
+    tableHeader.innerHTML = `
+        <tr>
+            <th>ID</th>
+            <th>Agent</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Dependencies</th>
+        </tr>
+    `;
+    taskTable.appendChild(tableHeader);
+    
+    // Create table body
+    const tableBody = document.createElement('tbody');
+    
+    tasks.forEach(task => {
+        const row = document.createElement('tr');
+        row.className = `task-status-${task.status}`;
+        
+        // Format dependencies
+        let dependenciesHtml = '';
+        if (task.depends_on && task.depends_on.length > 0) {
+            dependenciesHtml = task.depends_on.map(depId => {
+                const depTask = tasks.find(t => t.id === depId);
+                const statusClass = depTask ? depTask.status : 'unknown';
+                return `<span class="dependency-badge status-${statusClass}" title="Depends on task ${depId}">${depId}</span>`;
+            }).join(' ');
+        } else {
+            dependenciesHtml = '<span class="no-dependencies">None</span>';
+        }
+        
+        row.innerHTML = `
+            <td>${task.id}</td>
+            <td>${task.agent}</td>
+            <td>${task.description}</td>
+            <td><span class="status-badge status-${task.status}">${task.status}</span></td>
+            <td>${dependenciesHtml}</td>
+        `;
+        
+        tableBody.appendChild(row);
+    });
+    
+    taskTable.appendChild(tableBody);
+    tasksListDiv.appendChild(taskTable);
+}
+
+/**
+ * Display code snippets from Backend and Frontend Developer tasks
+ */
+function displayCodeSnippets(tasks) {
+    codeSnippetsDiv.innerHTML = '';
+    
+    // First, display System Architect output if available
+    const saTask = tasks.find(task => 
+        task.agent === 'System_Architect' && 
+        task.status === 'completed' && 
+        task.output_content
+    );
+    
+    if (saTask) {
+        const saHeader = document.createElement('h2');
+        saHeader.textContent = 'System Architecture';
+        saHeader.className = 'code-section-header';
+        codeSnippetsDiv.appendChild(saHeader);
+        
+        const snippetContainer = document.createElement('div');
+        snippetContainer.className = 'code-snippet-container';
+        
+        const snippetHeader = document.createElement('h3');
+        snippetHeader.textContent = saTask.description;
+        snippetContainer.appendChild(snippetHeader);
+        
+        const snippetCode = document.createElement('pre');
+        snippetCode.className = 'code-block';
+        snippetCode.textContent = saTask.output_content;
+        snippetContainer.appendChild(snippetCode);
+        
+        codeSnippetsDiv.appendChild(snippetContainer);
+    }
+    
+    // Then display code from Backend and Frontend developers
+    const codeTasks = tasks.filter(task => 
+        (task.agent === 'Backend_Developer' || task.agent === 'Frontend_Developer') && 
+        task.status === 'completed' && 
+        task.output_content
+    );
+    
+    if (codeTasks.length === 0 && !saTask) {
+        codeSnippetsDiv.textContent = 'No code snippets available.';
+        return;
+    }
+    
+    // Group tasks by agent type
+    const backendTasks = codeTasks.filter(task => task.agent === 'Backend_Developer');
+    const frontendTasks = codeTasks.filter(task => task.agent === 'Frontend_Developer');
+    
+    // Display backend code snippets
+    if (backendTasks.length > 0) {
+        const backendHeader = document.createElement('h2');
+        backendHeader.textContent = 'Backend Code';
+        backendHeader.className = 'code-section-header';
+        codeSnippetsDiv.appendChild(backendHeader);
+        
+        backendTasks.forEach(task => {
+            const snippetContainer = document.createElement('div');
+            snippetContainer.className = 'code-snippet-container';
+            
+            const snippetHeader = document.createElement('h3');
+            snippetHeader.textContent = task.description;
+            snippetContainer.appendChild(snippetHeader);
+            
+            // Create IDE-like code editor
+            const snippetCode = document.createElement('div');
+            snippetCode.className = 'code-editor-container';
+            
+            // Create toolbar
+            const editorToolbar = document.createElement('div');
+            editorToolbar.className = 'editor-toolbar';
+            
+            // Add language indicator
+            const languageIndicator = document.createElement('span');
+            languageIndicator.className = 'language-indicator';
+            languageIndicator.textContent = 'Python';
+            editorToolbar.appendChild(languageIndicator);
+            
+            // Add auto-save toggle
+            const autoSaveLabel = document.createElement('label');
+            autoSaveLabel.className = 'auto-save-label';
+            autoSaveLabel.innerHTML = 'Auto-save: ';
+            
+            const autoSaveToggle = document.createElement('input');
+            autoSaveToggle.type = 'checkbox';
+            autoSaveToggle.className = 'auto-save-toggle';
+            autoSaveToggle.id = `auto-save-${task.id}`;
+            
+            autoSaveLabel.appendChild(autoSaveToggle);
+            editorToolbar.appendChild(autoSaveLabel);
+            
+            // Add save button
+            const saveButton = document.createElement('button');
+            saveButton.className = 'save-code-btn';
+            saveButton.textContent = 'Save Changes';
+            saveButton.disabled = true; // Initially disabled until changes are made
+            editorToolbar.appendChild(saveButton);
+            
+            // Add status indicator
+            const statusIndicator = document.createElement('span');
+            statusIndicator.className = 'save-status';
+            statusIndicator.textContent = 'No changes';
+            editorToolbar.appendChild(statusIndicator);
+            
+            snippetCode.appendChild(editorToolbar);
+            
+            // Create the code editor
+            const editorWrapper = document.createElement('div');
+            editorWrapper.className = 'editor-wrapper';
+            
+            const codeTextarea = document.createElement('textarea');
+            codeTextarea.className = 'code-textarea';
+            codeTextarea.value = task.output_content;
+            codeTextarea.spellcheck = false;
+            codeTextarea.setAttribute('data-task-id', task.id);
+            codeTextarea.setAttribute('data-agent', 'Backend_Developer');
+            
+            // Add line numbers
+            const lineNumbers = document.createElement('div');
+            lineNumbers.className = 'line-numbers';
+            updateLineNumbers(codeTextarea, lineNumbers);
+            
+            editorWrapper.appendChild(lineNumbers);
+            editorWrapper.appendChild(codeTextarea);
+            snippetCode.appendChild(editorWrapper);
+            
+            // Set up event listeners
+            let originalCode = codeTextarea.value;
+            let changeTimeout = null;
+            
+            codeTextarea.addEventListener('input', function() {
+                // Update line numbers
+                updateLineNumbers(codeTextarea, lineNumbers);
+                
+                // Enable save button and update status
+                saveButton.disabled = false;
+                statusIndicator.textContent = 'Unsaved changes';
+                statusIndicator.className = 'save-status unsaved';
+                
+                // Handle auto-save
+                if (autoSaveToggle.checked) {
+                    clearTimeout(changeTimeout);
+                    changeTimeout = setTimeout(() => {
+                        const updatedCode = codeTextarea.value;
+                        saveCodeChanges(task.id, updatedCode, statusIndicator, saveButton);
+                    }, 2000); // Auto-save after 2 seconds of inactivity
+                }
+            });
+            
+            codeTextarea.addEventListener('scroll', function() {
+                lineNumbers.scrollTop = codeTextarea.scrollTop;
+            });
+            
+            // Handle tab key for indentation
+            codeTextarea.addEventListener('keydown', function(e) {
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    const start = this.selectionStart;
+                    const end = this.selectionEnd;
+                    
+                    // Insert tab at cursor position
+                    this.value = this.value.substring(0, start) + '    ' + this.value.substring(end);
+                    
+                    // Move cursor after the inserted tab
+                    this.selectionStart = this.selectionEnd = start + 4;
+                    
+                    // Trigger input event to update line numbers and status
+                    this.dispatchEvent(new Event('input'));
+                }
+            });
+            
+            // Save button click handler
+            saveButton.onclick = function() {
+                const updatedCode = codeTextarea.value;
+                saveCodeChanges(task.id, updatedCode, statusIndicator, saveButton);
+            };
+            snippetContainer.appendChild(snippetCode);
+            
+            codeSnippetsDiv.appendChild(snippetContainer);
+        });
+    }
+    
+    // Display frontend code snippets
+    if (frontendTasks.length > 0) {
+        const frontendHeader = document.createElement('h2');
+        frontendHeader.textContent = 'Frontend Code';
+        frontendHeader.className = 'code-section-header';
+        codeSnippetsDiv.appendChild(frontendHeader);
+        
+        frontendTasks.forEach(task => {
+            const snippetContainer = document.createElement('div');
+            snippetContainer.className = 'code-snippet-container';
+            
+            const snippetHeader = document.createElement('h3');
+            snippetHeader.textContent = task.description;
+            snippetContainer.appendChild(snippetHeader);
+            
+            // Create IDE-like code editor
+            const snippetCode = document.createElement('div');
+            snippetCode.className = 'code-editor-container';
+            
+            // Create toolbar
+            const editorToolbar = document.createElement('div');
+            editorToolbar.className = 'editor-toolbar';
+            
+            // Add language indicator
+            const languageIndicator = document.createElement('span');
+            languageIndicator.className = 'language-indicator';
+            languageIndicator.textContent = 'JavaScript';
+            editorToolbar.appendChild(languageIndicator);
+            
+            // Add auto-save toggle
+            const autoSaveLabel = document.createElement('label');
+            autoSaveLabel.className = 'auto-save-label';
+            autoSaveLabel.innerHTML = 'Auto-save: ';
+            
+            const autoSaveToggle = document.createElement('input');
+            autoSaveToggle.type = 'checkbox';
+            autoSaveToggle.className = 'auto-save-toggle';
+            autoSaveToggle.id = `auto-save-${task.id}`;
+            
+            autoSaveLabel.appendChild(autoSaveToggle);
+            editorToolbar.appendChild(autoSaveLabel);
+            
+            // Add save button
+            const saveButton = document.createElement('button');
+            saveButton.className = 'save-code-btn';
+            saveButton.textContent = 'Save Changes';
+            saveButton.disabled = true; // Initially disabled until changes are made
+            editorToolbar.appendChild(saveButton);
+            
+            // Add status indicator
+            const statusIndicator = document.createElement('span');
+            statusIndicator.className = 'save-status';
+            statusIndicator.textContent = 'No changes';
+            editorToolbar.appendChild(statusIndicator);
+            
+            snippetCode.appendChild(editorToolbar);
+            
+            // Create the code editor
+            const editorWrapper = document.createElement('div');
+            editorWrapper.className = 'editor-wrapper';
+            
+            const codeTextarea = document.createElement('textarea');
+            codeTextarea.className = 'code-textarea';
+            codeTextarea.value = task.output_content;
+            codeTextarea.spellcheck = false;
+            codeTextarea.setAttribute('data-task-id', task.id);
+            codeTextarea.setAttribute('data-agent', 'Frontend_Developer');
+            
+            // Add line numbers
+            const lineNumbers = document.createElement('div');
+            lineNumbers.className = 'line-numbers';
+            updateLineNumbers(codeTextarea, lineNumbers);
+            
+            editorWrapper.appendChild(lineNumbers);
+            editorWrapper.appendChild(codeTextarea);
+            snippetCode.appendChild(editorWrapper);
+            
+            // Set up event listeners
+            let originalCode = codeTextarea.value;
+            let changeTimeout = null;
+            
+            codeTextarea.addEventListener('input', function() {
+                // Update line numbers
+                updateLineNumbers(codeTextarea, lineNumbers);
+                
+                // Enable save button and update status
+                saveButton.disabled = false;
+                statusIndicator.textContent = 'Unsaved changes';
+                statusIndicator.className = 'save-status unsaved';
+                
+                // Handle auto-save
+                if (autoSaveToggle.checked) {
+                    clearTimeout(changeTimeout);
+                    changeTimeout = setTimeout(() => {
+                        const updatedCode = codeTextarea.value;
+                        saveCodeChanges(task.id, updatedCode, statusIndicator, saveButton);
+                    }, 2000); // Auto-save after 2 seconds of inactivity
+                }
+            });
+            
+            codeTextarea.addEventListener('scroll', function() {
+                lineNumbers.scrollTop = codeTextarea.scrollTop;
+            });
+            
+            // Handle tab key for indentation
+            codeTextarea.addEventListener('keydown', function(e) {
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    const start = this.selectionStart;
+                    const end = this.selectionEnd;
+                    
+                    // Insert tab at cursor position
+                    this.value = this.value.substring(0, start) + '    ' + this.value.substring(end);
+                    
+                    // Move cursor after the inserted tab
+                    this.selectionStart = this.selectionEnd = start + 4;
+                    
+                    // Trigger input event to update line numbers and status
+                    this.dispatchEvent(new Event('input'));
+                }
+            });
+            
+            // Save button click handler
+            saveButton.onclick = function() {
+                const updatedCode = codeTextarea.value;
+                saveCodeChanges(task.id, updatedCode, statusIndicator, saveButton);
+            };
+            snippetContainer.appendChild(snippetCode);
+            
+            codeSnippetsDiv.appendChild(snippetContainer);
+        });
+    }
+}
+
+/**
+ * Update line numbers in the code editor
+ */
+function updateLineNumbers(textarea, lineNumbersElement) {
+    const lines = textarea.value.split('\n');
+    const lineCount = lines.length;
+    let lineNumbersHTML = '';
+    
+    for (let i = 1; i <= lineCount; i++) {
+        lineNumbersHTML += `<div class="line-number">${i}</div>`;
+    }
+    
+    lineNumbersElement.innerHTML = lineNumbersHTML;
+    
+    // Adjust height to match textarea
+    lineNumbersElement.style.height = textarea.scrollHeight + 'px';
+}
+
+/**
+ * Save code changes to shared memory
+ */
+function saveCodeChanges(taskId, updatedCode, statusIndicator, saveButton) {
+    // Update UI to show saving in progress
+    if (statusIndicator) {
+        statusIndicator.textContent = 'Saving...';
+        statusIndicator.className = 'save-status saving';
+    }
+    
+    if (saveButton) {
+        saveButton.disabled = true;
+    }
+    
+    // Create a loading indicator in the global status
+    updateStatus('Saving code changes...');
+    
+    fetch(`${API_BASE_URL}/api/update_code`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            task_id: taskId,
+            updated_code: updatedCode
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            updateStatus('Code changes saved successfully');
+            
+            if (statusIndicator) {
+                statusIndicator.textContent = 'Saved';
+                statusIndicator.className = 'save-status saved';
+                
+                // Reset to "No changes" after a delay
+                setTimeout(() => {
+                    if (statusIndicator.textContent === 'Saved') {
+                        statusIndicator.textContent = 'No changes';
+                        statusIndicator.className = 'save-status';
+                    }
+                }, 3000);
+            }
+        } else {
+            updateStatus(`Error saving code: ${data.error}`, true);
+            
+            if (statusIndicator) {
+                statusIndicator.textContent = 'Error saving';
+                statusIndicator.className = 'save-status error';
+            }
+            
+            if (saveButton) {
+                saveButton.disabled = false;
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error saving code:', error);
+        updateStatus('Error connecting to the server', true);
+        
+        if (statusIndicator) {
+            statusIndicator.textContent = 'Error saving';
+            statusIndicator.className = 'save-status error';
+        }
+        
+        if (saveButton) {
+            saveButton.disabled = false;
+        }
+    });
+}
+
+/**
+ * Display design specs from UI/UX Designer tasks
+ */
+function displayDesignSpecs(tasks) {
+    designSpecsDiv.innerHTML = '';
+    
+    const uiuxTasks = tasks.filter(task => 
+        task.agent === 'UI_UX_Designer' && 
+        task.status === 'completed' && 
+        task.output_content
+    );
+    
+    if (uiuxTasks.length === 0) {
+        designSpecsDiv.textContent = 'No design specifications available.';
+        return;
+    }
+    
+    const designHeader = document.createElement('h2');
+    designHeader.textContent = 'UI/UX Design Specifications';
+    designHeader.className = 'code-section-header';
+    designSpecsDiv.appendChild(designHeader);
+    
+    uiuxTasks.forEach(task => {
+        const specContainer = document.createElement('div');
+        specContainer.className = 'design-spec-container';
+        
+        const specHeader = document.createElement('h3');
+        specHeader.textContent = task.description;
+        specContainer.appendChild(specHeader);
+        
+        const specContent = document.createElement('div');
+        specContent.className = 'design-spec-content';
+        
+        // Convert markdown to HTML if the content looks like markdown
+        if (task.output_content.includes('#') || task.output_content.includes('*')) {
+            // Simple markdown conversion for headers and lists
+            let htmlContent = task.output_content
+                .replace(/^### (.*$)/gm, '<h3>$1</h3>')
+                .replace(/^## (.*$)/gm, '<h2>$1</h2>')
+                .replace(/^# (.*$)/gm, '<h1>$1</h1>')
+                .replace(/\*\*(.*)\*\*/gm, '<strong>$1</strong>')
+                .replace(/\*(.*)\*/gm, '<em>$1</em>')
+                .replace(/- (.*)/gm, '<li>$1</li>')
+                .replace(/<\/li>\n<li>/g, '</li><li>');
+            
+            // Wrap lists in ul tags
+            if (htmlContent.includes('<li>')) {
+                htmlContent = htmlContent.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+            }
+            
+            specContent.innerHTML = htmlContent;
+        } else {
+            specContent.textContent = task.output_content;
+        }
+        
+        specContainer.appendChild(specContent);
+        designSpecsDiv.appendChild(specContainer);
+    });
 }
 
 /**

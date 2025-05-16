@@ -34,4 +34,5 @@ fi
 
 # Run the application
 echo "Starting Multi-Agent AI Orchestration System..."
-python app.py
+cd ..
+python -m api_server.app
