@@ -1,0 +1,9 @@
+# Python dependencies
+Flask
+Flask-Cors
+Flask-JWT-Extended
+Flask-Migrate
+Flask-SQLAlchemy
+SQLAlchemy
+config
+python-dotenv

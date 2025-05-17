@@ -1,0 +1,6 @@
+{
+  "name": "Recipe Sharing Platform",
+  "description": "I want to build a recipe sharing application where users can upload, search, and rate recipes. The app should allow filtering by ingredients and dietary restrictions. Users should be able to create accounts, save favorite recipes, and leave comments.",
+  "version": "0.1.0",
+  "structure": {}
+}
