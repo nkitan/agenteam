@@ -1,17 +1,25 @@
 # Multi-Agent AI Orchestration System
 
-A Flask-based API server with a web GUI client that orchestrates interactions between AI agents for software development planning.
+A Flask-based API server with a web GUI client that orchestrates interactions between AI agents for software development planning and implementation. The system uses an IDE-like approach to generate a complete codebase rather than just text files.
 
 ## Features
 
 - Web-based GUI for user interaction
 - Project Manager (PM) AI Agent for requirement gathering
 - System Architect (SA) AI Agent for system design
+- Backend Developer AI Agent for backend code implementation
+- UI/UX Designer AI Agent for design specifications
+- Frontend Developer AI Agent for frontend code implementation
 - Integration with multiple LLM providers:
   - Google Gemini
   - Ollama (local)
   - OpenAI
 - Dependency tracking between agents
+- IDE-like code generation and management
+- Code analysis and linting
+- Package management
+- Test generation and execution
+- Project export and ZIP archive creation
 
 ## Getting Started
 
@@ -73,13 +81,21 @@ http://localhost:5000
 3. Answer the PM's questions in the text area.
 4. Click "Submit Answers to PM" to generate the System Architect's design.
 5. View the design output and dependencies.
-6. Use the "Start New Project" button to reset and start over.
+6. Explore the generated codebase using the file browser.
+7. Analyze code quality, manage dependencies, and run tests using the provided tools.
+8. Download the complete project as a ZIP file.
+9. Use the "Start New Project" button to reset and start over.
 
 ## Project Structure
 
 - `api_server/`: Contains the Flask API server and web GUI client
   - `app.py`: Main Flask application with API endpoints
   - `orchestrator.py`: Core orchestration logic
+  - `ide_integration.py`: IDE integration for code management
+  - `code_generator.py`: Code generation from LLM outputs
+  - `code_analyzer.py`: Code analysis and linting
+  - `package_manager.py`: Dependency management
+  - `test_generator.py`: Test generation and execution
   - `llm_service.py`: LLM API integration
   - `shared_memory.py`: In-memory data storage
   - `agent_prompts.py`: Prompt templates for AI agents
@@ -88,6 +104,8 @@ http://localhost:5000
   - `static/style.css`: CSS styles
   - `load_env.py`: Helper module to load environment variables
   - `.env.sample`: Sample environment variables file
+- `README_IDE_INTEGRATION.md`: Documentation for the IDE integration
+- `ENHANCEMENTS_SUMMARY.md`: Summary of enhanced features
 
 ## Environment Variables
 
@@ -96,6 +114,7 @@ You can configure the application using environment variables in the `.env` file
 - `FLASK_ENV`: Set to "development" for development mode
 - `FLASK_DEBUG`: Set to "1" to enable debug mode
 - `LLM_PROVIDER`: Set to "gemini", "ollama", or "openai"
+- `PROJECT_ROOT`: Set to the root directory for the generated project (default: "generated_project")
 - `HOST`: Host to bind the server to (default: "0.0.0.0")
 - `PORT`: Port to run the server on (default: 5000)
 
@@ -106,3 +125,34 @@ Provider-specific variables:
 - `OLLAMA_MODEL_NAME`: Ollama model to use (default: "llama2")
 - `OPENAI_API_KEY`: Your OpenAI API key
 - `OPENAI_MODEL_NAME`: OpenAI model to use (default: "gpt-4")
+
+## API Endpoints
+
+The application provides the following API endpoints:
+
+### Project Management
+- `GET /api/project/state`: Get the current state of the project
+- `POST /api/project/init`: Initialize a new project
+- `POST /api/project/process_answers`: Process user answers to PM questions
+- `GET /api/project/download`: Download the generated project as a ZIP file
+- `GET /api/project/zip`: Create and download a ZIP archive of the project
+- `POST /api/reset`: Reset the project state
+
+### File Operations
+- `GET /api/file?file_path=<path>`: Get a file from the IDE
+- `POST /api/file`: Create a file in the IDE
+- `PUT /api/file`: Update a file in the IDE
+- `DELETE /api/file`: Delete a file from the IDE
+
+### Code Analysis
+- `GET /api/code/analyze`: Analyze the code in the project
+- `POST /api/code/lint`: Lint the code in the project
+
+### Dependency Management
+- `GET /api/dependencies/analyze`: Analyze the dependencies in the project
+- `POST /api/dependencies/generate`: Generate package configuration files
+- `POST /api/dependencies/install`: Install the dependencies for the project
+
+### Testing
+- `POST /api/tests/generate`: Generate tests for the project
+- `POST /api/tests/run`: Run the tests for the project
