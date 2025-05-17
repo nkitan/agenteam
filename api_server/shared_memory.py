@@ -7,50 +7,79 @@ implement more robust storage solutions like databases or specialized
 memory-centric platforms.
 """
 
+# --- Common logger setup (shared across the app) ---
+from logging.handlers import RotatingFileHandler
+import logging
+
+LOG_FILE = 'agenteam.log'
+LOG_MAX_BYTES = 10 * 1024 * 1024  # 10 MB
+LOG_BACKUP_COUNT = 10
+
+_common_logger = None
+
+def get_common_logger():
+    global _common_logger
+    if (_common_logger is None):
+        _common_logger = logging.getLogger("agenteam")
+        _common_logger.setLevel(logging.DEBUG)
+        handler = RotatingFileHandler(LOG_FILE, maxBytes=LOG_MAX_BYTES, backupCount=LOG_BACKUP_COUNT)
+        formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+        handler.setFormatter(formatter)
+        if not _common_logger.hasHandlers():
+            _common_logger.addHandler(handler)
+    return _common_logger
+
+logger = get_common_logger()
+# --- End common logger setup ---
+
+import os
+try:
+    import openmemory
+    MCP_AVAILABLE = True
+except ImportError:
+    MCP_AVAILABLE = False
+
+MCP_URL = os.environ.get('MCP_URL')
+MCP_NAMESPACE = os.environ.get('MCP_NAMESPACE', 'agenteam')
+
 class SharedMemory:
     """
-    A simple class for storing and retrieving data in memory.
-    Acts as a shared storage space for different components of the application.
+    A simple class for storing and retrieving data in memory or via openmemory-mcp if configured.
     """
     
     def __init__(self):
-        """Initialize an empty dictionary for data storage."""
         self._data = {}
-    
+        self._use_mcp = MCP_AVAILABLE and MCP_URL
+        if self._use_mcp:
+            self._mcp_client = openmemory.Client(MCP_URL)
+            self._namespace = MCP_NAMESPACE
+            logger.info(f"Using openmemory-mcp for shared memory: {MCP_URL} namespace={MCP_NAMESPACE}")
+        else:
+            logger.info("Using local in-memory shared memory.")
+
     def set_data(self, key, value):
-        """
-        Store data with the specified key.
-        
-        Args:
-            key (str): The key to associate with the value
-            value (any): The value to store
-        """
-        self._data[key] = value
-    
+        if self._use_mcp:
+            self._mcp_client.set(f"{self._namespace}:{key}", value)
+        else:
+            self._data[key] = value
+
     def get_data(self, key, default=None):
-        """
-        Retrieve data associated with the specified key.
-        
-        Args:
-            key (str): The key to look up
-            default (any, optional): Value to return if key is not found
-            
-        Returns:
-            The value associated with the key, or the default value if not found
-        """
+        if self._use_mcp:
+            val = self._mcp_client.get(f"{self._namespace}:{key}")
+            return val if val is not None else default
         return self._data.get(key, default)
-    
+
     def get_all_data(self):
-        """
-        Get all stored data.
-        
-        Returns:
-            dict: A copy of all stored data
-        """
+        if self._use_mcp:
+            # Not all MCP servers support listing all keys; fallback to local
+            return {k: self.get_data(k) for k in self._data.keys()}
         return self._data.copy()
-    
+
     def clear_data(self):
-        """Clear all stored data."""
+        if self._use_mcp:
+            # Not all MCP servers support clear; fallback to local
+            for k in list(self._data.keys()):
+                self._mcp_client.delete(f"{self._namespace}:{k}")
         self._data.clear()
         
     def get_all_tasks_outputs(self, task_ids):

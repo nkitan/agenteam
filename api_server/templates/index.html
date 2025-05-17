@@ -22,7 +22,7 @@
                 <textarea id="initial-request" rows="5" placeholder="Describe your project idea here..."></textarea>
             </div>
             <div class="button-group">
-                <button id="load-example-btn">Load Example</button>
+                <button id="load-example-btn">Cycle Examples</button>
                 <button id="clear-request-btn">Clear</button>
                 <button id="start-project-btn" class="primary-btn">Start Project Definition</button>
             </div>
@@ -66,6 +66,7 @@
             </div>
             <div class="button-group">
                 <button id="copy-output-btn">Copy to Clipboard</button>
+                <button id="open-vscode-btn" class="secondary-btn">Open in Code Editor</button>
                 <button id="new-project-btn" class="primary-btn">Start New Project</button>
             </div>
         </section>
@@ -74,6 +75,28 @@
             <h2>Status</h2>
             <div id="status-message">Ready</div>
         </section>
+
+        <button id="open-settings-btn" class="settings-btn">⚙️ LLM Settings</button>
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal hidden">
+            <div class="modal-content">
+                <span class="close" id="close-settings-btn">&times;</span>
+                <h2>Per-Agent LLM Provider/Model Settings</h2>
+                <form id="llm-config-form">
+                    <table>
+                        <thead>
+                            <tr><th>Agent</th><th>Provider</th><th>Model</th></tr>
+                        </thead>
+                        <tbody id="llm-config-table-body">
+                            <!-- Rows will be populated by JS -->
+                        </tbody>
+                    </table>
+                    <div class="button-group">
+                        <button type="submit" class="primary-btn">Save Settings</button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </main>
 
     <footer>

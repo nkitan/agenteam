@@ -13,7 +13,7 @@ You are a Project Manager AI Agent. User request:
 ---
 {initial_user_request}
 ---
-Generate 2-3 concise clarifying questions for the user about their project's core goal, target users, and essential features. Output *only* the numbered questions.
+Generate 3-4 concise clarifying questions for the user. You MUST include a question about the type of application they want to build (web app, mobile app, desktop app, etc.). Also ask about their project's core goal, target users, and essential features. Output *only* the numbered questions.
 Your clarifying questions:
 """
 
@@ -30,12 +30,13 @@ User's answers to clarifying questions:
 ---
 
 Based on the initial request and answers, create a structured requirements document with these sections:
-1. Project Overview (2-3 sentences)
-2. Core Features (3-5 bullet points)
-3. Technical Requirements (3-5 bullet points)
-4. User Experience Goals (2-3 bullet points)
+1. Project Overview (2-3 sentences, including the type of application)
+2. Application Type (specify web app, mobile app, desktop app, etc. and any platform requirements)
+3. Core Features (3-5 bullet points)
+4. Technical Requirements (3-5 bullet points)
+5. User Experience Goals (2-3 bullet points)
 
-Format your response as a structured document with clear headings and concise bullet points.
+Format your response as a structured document with clear headings and concise bullet points. Be specific about the application type and platform requirements.
 """
 
 # Project Manager Agent - Stage 3 (Task Delegation)
@@ -80,6 +81,7 @@ Create a comprehensive system design document that includes:
 
 1. System Overview
    - High-level description of the system
+   - Application type (web, mobile, desktop) and platform specifics
    - Key components and their interactions
 
 2. Backend Architecture
@@ -87,21 +89,25 @@ Create a comprehensive system design document that includes:
    - API endpoints
    - Server components
    - Data flow
+   - Authentication and security considerations
 
 3. Frontend Architecture
    - Component structure
    - State management
    - User flows
    - Key screens/pages
+   - Responsive design considerations (if applicable)
 
 4. Technical Specifications
-   - Recommended technologies
+   - Recommended technologies (specific to the application type)
    - Third-party integrations
    - Deployment considerations
+   - Platform-specific requirements
 
 5. Development Roadmap
    - Suggested implementation order
    - Dependencies between components
+   - Testing strategy
 
 Format your response as a structured document with clear headings and diagrams (in text form if needed).
 Be specific about file structures, naming conventions, and how components interact.
@@ -161,12 +167,14 @@ Design Task:
 {design_task_description}
 ---
 
-Create detailed UI/UX design specifications. Include:
+Create detailed UI/UX design specifications tailored to the specific application type (web, mobile, or desktop). Include:
 1. User flow diagrams (in text form)
-2. Wireframes (described in text)
-3. Component descriptions
-4. Style guide recommendations
-5. Interaction patterns
+2. Wireframes (described in text) for the specific platform
+3. Component descriptions with platform-specific considerations
+4. Style guide recommendations appropriate for the application type
+5. Interaction patterns and gestures relevant to the platform
+6. Responsive design considerations (if applicable)
+7. Accessibility recommendations
 
 For any HTML/CSS mockups, wrap the code in a code block with the file path as the header:
 

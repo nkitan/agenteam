@@ -10,7 +10,9 @@ Note: This is version 3 of the orchestrator with enhanced IDE integration.
 
 import uuid
 import logging
-from typing import Dict, List, Any, Tuple, Optional
+from typing import Dict, List, Any, Tuple, Optional, Union
+import json
+import os
 
 from api_server.agent_prompts import (
     PM_AGENT_PROMPT_STAGE_1_TEMPLATE,
@@ -24,11 +26,33 @@ from api_server.agent_prompts import (
 from api_server.llm_service import call_llm
 from api_server.shared_memory import memory
 from api_server.ide_integration import IDEIntegration
+from api_server.vscode_integration import VSCodeIntegration
 from api_server.code_generator import CodeGenerator
+from api_server.agent_permissions import check_permission, get_agent_permissions
 
-# Set up logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-logger = logging.getLogger(__name__)
+# --- Common logger setup (shared across the app) ---
+from logging.handlers import RotatingFileHandler
+
+LOG_FILE = 'agenteam.log'
+LOG_MAX_BYTES = 10 * 1024 * 1024  # 10 MB
+LOG_BACKUP_COUNT = 10
+
+_common_logger = None
+
+def get_common_logger():
+    global _common_logger
+    if (_common_logger is None):
+        _common_logger = logging.getLogger("agenteam")
+        _common_logger.setLevel(logging.DEBUG)
+        handler = RotatingFileHandler(LOG_FILE, maxBytes=LOG_MAX_BYTES, backupCount=LOG_BACKUP_COUNT)
+        formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+        handler.setFormatter(formatter)
+        if not _common_logger.hasHandlers():
+            _common_logger.addHandler(handler)
+    return _common_logger
+
+logger = get_common_logger()
+# --- End common logger setup ---
 
 # Valid agent names for dependency logging
 VALID_AGENTS = [
@@ -46,29 +70,74 @@ TASK_STATUS_ERROR = "error"
 TASK_STATUS_BLOCKED = "blocked"
 TASK_STATUS_NEEDS_UI_UX_INPUT = "needs_ui_ux_input"
 
+# Map agent roles to LLM providers and models (can be set via env or hardcoded)
+AGENT_LLM_CONFIG = {
+    "System_Architect": {"provider": "gemini", "model": "gemini-2.5-flash-preview-04-17"},
+    "Backend_Developer": {"provider": "ollama", "model": "llama2"},
+    "Frontend_Developer": {"provider": "openai", "model": "gpt-4"},
+    "UI_UX_Designer": {"provider": "gemini", "model": "gemini-2.5-flash-preview-04-17"},
+    "Project_Manager": {"provider": "gemini", "model": "gemini-2.5-flash-preview-04-17"},
+}
+
+AGENT_LLM_CONFIG_PATH = os.path.join(os.path.dirname(__file__), 'agent_llm_config.json')
+
+def load_agent_llm_config():
+    if os.path.exists(AGENT_LLM_CONFIG_PATH):
+        try:
+            with open(AGENT_LLM_CONFIG_PATH, 'r') as f:
+                data = json.load(f)
+                if isinstance(data, dict):
+                    AGENT_LLM_CONFIG.clear()
+                    AGENT_LLM_CONFIG.update(data)
+                    logger.info('Loaded AGENT_LLM_CONFIG from file.')
+        except Exception as e:
+            logger.error(f'Failed to load AGENT_LLM_CONFIG: {e}')
+
+def save_agent_llm_config():
+    try:
+        with open(AGENT_LLM_CONFIG_PATH, 'w') as f:
+            json.dump(AGENT_LLM_CONFIG, f, indent=2)
+        logger.info('Saved AGENT_LLM_CONFIG to file.')
+    except Exception as e:
+        logger.error(f'Failed to save AGENT_LLM_CONFIG: {e}')
+
+# Load config at module import
+load_agent_llm_config()
+
+def get_llm_config_for_agent(agent_name: str):
+    return AGENT_LLM_CONFIG.get(agent_name, {"provider": "gemini", "model": "gemini-2.5-flash-preview-04-17"})
+
 class Orchestrator:
     """
     Enhanced orchestrator that integrates with a single IDE to generate
     a complete codebase rather than text files.
     """
     
-    def __init__(self, llm_provider="gemini", project_root="generated_project"):
+    def __init__(self, llm_provider="gemini", project_root="generated_project", use_vscode=False):
         """
         Initialize the orchestrator.
         
         Args:
             llm_provider (str): The LLM provider to use ("gemini", "ollama", or "openai")
             project_root (str): The root directory for the generated project
+            use_vscode (bool): Whether to use VSCode integration
         """
         self.llm_provider = llm_provider
         self.tasks = []
         self.deadlock_detected = False
+        self.use_vscode = use_vscode
         
         # Initialize IDE integration with enhanced capabilities
-        self.ide = IDEIntegration(project_root=project_root, llm_provider=llm_provider)
+        if use_vscode:
+            self.ide = VSCodeIntegration(project_root=project_root)
+            self.vscode_url = self.ide.get_vscode_url()
+            logger.info(f"Using VSCode integration with URL: {self.vscode_url}")
+        else:
+            self.ide = IDEIntegration(project_root=project_root, llm_provider=llm_provider)
+            self.vscode_url = None
         
         # Initialize code generator
-        self.code_generator = CodeGenerator(self.ide, llm_provider=llm_provider)
+        self.code_generator = CodeGenerator(self.ide, llm_provider=llm_provider)  # Accept VSCodeIntegration or IDEIntegration
         
         logger.info(f"Orchestrator initialized with LLM provider: {llm_provider}")
     
@@ -81,17 +150,17 @@ class Orchestrator:
         """
         return str(uuid.uuid4())[:8]
     
-    def _create_task(self, agent: str, description: str, input_data_keys: List[str] = None, 
-                    depends_on: List[str] = None, delegated_from_task_id: str = None) -> Dict[str, Any]:
+    def _create_task(self, agent: str, description: str, input_data_keys: Optional[List[str]] = None, 
+                    depends_on: Optional[List[str]] = None, delegated_from_task_id: Optional[str] = None) -> Dict[str, Any]:
         """
         Create a new task.
         
         Args:
             agent (str): The agent responsible for the task
             description (str): Description of the task
-            input_data_keys (list, optional): List of keys to fetch data from shared memory
-            depends_on (list, optional): List of task IDs this task depends on
-            delegated_from_task_id (str, optional): ID of the task that delegated this task
+            input_data_keys (Optional[List[str]], optional): List of keys to fetch data from shared memory
+            depends_on (Optional[List[str]], optional): List of task IDs this task depends on
+            delegated_from_task_id (Optional[str], optional): ID of the task that delegated this task
             
         Returns:
             dict: The created task
@@ -231,6 +300,18 @@ class Orchestrator:
                 if dep_output is not None:
                     input_data[f"output_from_{dep_id}"] = dep_output
         
+        # Apply agent permissions
+        agent_name = task["agent"]
+        # Store agent permissions in the task for reference
+        task["permissions"] = get_agent_permissions(agent_name)
+        # Log permissions for debugging
+        logger.info(f"Agent {agent_name} permissions: {task['permissions']}")
+        
+        # Get LLM config for the agent
+        llm_config = get_llm_config_for_agent(agent_name)
+        llm_provider = llm_config["provider"]
+        llm_model = llm_config["model"]
+        
         # Process the task based on the agent and description
         if task["agent"] == "Project_Manager":
             if task["description"] == "Generate clarifying questions":
@@ -240,7 +321,7 @@ class Orchestrator:
                 )
                 
                 logger.info(f"Generating PM questions for task {task['id']}")
-                llm_response = call_llm(self.llm_provider, populated_prompt, "pm_stage_1")
+                llm_response = call_llm(llm_provider, populated_prompt, "pm_stage_1", model=llm_model)
                 
             elif task["description"] == "Generate structured requirements":
                 # PM Stage 2: Generate structured requirements
@@ -250,7 +331,7 @@ class Orchestrator:
                 )
                 
                 logger.info(f"Generating PM structured requirements for task {task['id']}")
-                llm_response = call_llm(self.llm_provider, populated_prompt, "pm_stage_2")
+                llm_response = call_llm(llm_provider, populated_prompt, "pm_stage_2", model=llm_model)
                 
             elif task["description"] == "Analyze architect output and delegate tasks":
                 # PM Stage 3: Analyze architect output and delegate tasks
@@ -260,7 +341,7 @@ class Orchestrator:
                 )
                 
                 logger.info(f"PM analyzing architect output and delegating tasks for task {task['id']}")
-                llm_response = call_llm(self.llm_provider, populated_prompt, "pm_stage_3")
+                llm_response = call_llm(llm_provider, populated_prompt, "pm_stage_3", model=llm_model)
                 
             else:
                 # Unsupported PM task
@@ -275,7 +356,7 @@ class Orchestrator:
             )
             
             logger.info(f"Generating System Architect design for task {task['id']}")
-            llm_response = call_llm(self.llm_provider, populated_prompt, "system_architect")
+            llm_response = call_llm(llm_provider, populated_prompt, "system_architect", model=llm_model)
             
         elif task["agent"] == "Backend_Developer":
             # Backend Developer: Generate code
@@ -286,7 +367,18 @@ class Orchestrator:
             )
             
             logger.info(f"Generating code for Backend Developer task {task['id']}")
-            llm_response = call_llm(self.llm_provider, populated_prompt, "backend_developer_code_gen")
+            
+            # Check if Backend Developer has permission to use VSCode
+            if check_permission("Backend_Developer", "use_vscode") and self.use_vscode:
+                # Use VSCode integration for code generation
+                logger.info(f"Backend Developer using VSCode integration for task {task['id']}")
+                # Generate code using VSCode integration
+                llm_response = call_llm(llm_provider, populated_prompt, "backend_developer_code_gen", model=llm_model)
+                # Store the VSCode URL in the task output for frontend reference
+                task["vscode_url"] = self.vscode_url
+            else:
+                # Use regular code generation
+                llm_response = call_llm(llm_provider, populated_prompt, "backend_developer_code_gen", model=llm_model)
             
         elif task["agent"] == "UI_UX_Designer":
             # UI/UX Designer: Generate design specs
@@ -297,7 +389,7 @@ class Orchestrator:
             )
             
             logger.info(f"Generating design specs for UI/UX Designer task {task['id']}")
-            llm_response = call_llm(self.llm_provider, populated_prompt, "ui_ux_design_specs")
+            llm_response = call_llm(llm_provider, populated_prompt, "ui_ux_design_specs", model=llm_model)
             
         elif task["agent"] == "Frontend_Developer":
             # Frontend Developer: Generate code
@@ -336,7 +428,18 @@ class Orchestrator:
             )
             
             logger.info(f"Generating code for Frontend Developer task {task['id']}")
-            llm_response = call_llm(self.llm_provider, populated_prompt, "frontend_developer_code_gen")
+            
+            # Check if Frontend Developer has permission to use VSCode
+            if check_permission("Frontend_Developer", "use_vscode") and self.use_vscode:
+                # Use VSCode integration for code generation
+                logger.info(f"Frontend Developer using VSCode integration for task {task['id']}")
+                # Generate code using VSCode integration
+                llm_response = call_llm(llm_provider, populated_prompt, "frontend_developer_code_gen", model=llm_model)
+                # Store the VSCode URL in the task output for frontend reference
+                task["vscode_url"] = self.vscode_url
+            else:
+                # Use regular code generation
+                llm_response = call_llm(llm_provider, populated_prompt, "frontend_developer_code_gen", model=llm_model)
             
         else:
             # Unsupported agent
@@ -346,13 +449,29 @@ class Orchestrator:
         
         # Check if the LLM call was successful
         if not llm_response.get("success", False):
+            error_message = llm_response.get('error', 'Unknown error')
+            logger.error(f"Error calling LLM for task {task['id']}: {error_message}")
             task["status"] = TASK_STATUS_ERROR
-            task["output_content"] = f"Error calling LLM: {llm_response.get('error', 'Unknown error')}"
+            task["output_content"] = f"Error calling LLM: {error_message}"
             return
         
         # Store the output in the task and in shared memory
         task["output_content"] = llm_response.get("data", "")
         memory.set_data(task["output_key_in_shared_memory"], task["output_content"])
+        
+        # Log the output for debugging
+        output_preview = task["output_content"][:100] + "..." if len(task["output_content"]) > 100 else task["output_content"]
+        logger.info(f"Task {task['id']} output: {output_preview}")
+        
+        # Log the full architect output for debugging
+        if task["agent"] == "System_Architect":
+            logger.debug(f"System Architect output for task {task['id']} (dependencies, components, etc):\n{task['output_content']}")
+        # Log the full PM delegation output for debugging
+        if task["agent"] == "Project_Manager" and 'delegate' in task["description"].lower():
+            logger.debug(f"PM delegation output for task {task['id']} (delegated tasks, dependencies, etc):\n{task['output_content']}")
+        # Log the full backend/frontend code output for debugging
+        if task["agent"] in ["Backend_Developer", "Frontend_Developer"]:
+            logger.debug(f"Engineer output for {task['agent']} task {task['id']} (MCP code blocks, files, etc):\n{task['output_content']}")
         
         # Process code generation for developer tasks
         if task["agent"] in ["Backend_Developer", "Frontend_Developer"]:
@@ -361,6 +480,8 @@ class Orchestrator:
         # Mark the task as completed
         task["status"] = TASK_STATUS_COMPLETED
         logger.info(f"Task {task['id']} completed")
+        # Update shared memory with the latest tasks for frontend
+        memory.set_data("tasks", self.tasks)
     
     def _process_tasks(self) -> None:
         """
@@ -407,6 +528,61 @@ class Orchestrator:
         # Store the initial request
         memory.set_data("initial_request", initial_request)
         
+        # Extract a project name from the initial request
+        # Try to find a project name in the request using various patterns
+        import re
+        
+        # Pattern 1: Look for "project/app/application/system/website called/named X"
+        pattern1 = re.search(r'(?:project|app|application|system|website)\s+(?:called|named|for)?\s*["\']?([^"\'.,;:!?]+)["\']?', initial_request, re.IGNORECASE)
+        
+        # Pattern 2: Look for "create/build/develop a X"
+        pattern2 = re.search(r'(?:create|build|develop|make)\s+(?:a|an)\s+([^.,;:!?]+?)(?:\s+that|\s+which|\s+to|\s+for|\.)', initial_request, re.IGNORECASE)
+        
+        # Pattern 3: Look for "X application/system/website"
+        pattern3 = re.search(r'([A-Z][^\s.,;:!?]+(?:\s+[A-Z][^\s.,;:!?]+){0,3})\s+(?:application|system|website|app)', initial_request)
+        
+        if pattern1:
+            project_name = pattern1.group(1).strip()
+            logger.info(f"Extracted project name using pattern 1: {project_name}")
+        elif pattern2:
+            project_name = pattern2.group(1).strip()
+            logger.info(f"Extracted project name using pattern 2: {project_name}")
+        elif pattern3:
+            project_name = pattern3.group(1).strip()
+            logger.info(f"Extracted project name using pattern 3: {project_name}")
+        else:
+            # Use a simple heuristic: take the first sentence or up to 50 chars
+            project_name = initial_request.split('.')[0].strip()
+            if len(project_name) > 50:
+                project_name = project_name[:47] + "..."
+            logger.info(f"Extracted project name using fallback: {project_name}")
+            
+        # Limit the length and clean up
+        if len(project_name) > 50:
+            project_name = project_name[:47] + "..."
+        
+        # Remove common words that shouldn't be in the project name
+        common_words = ["a", "an", "the", "this", "that", "these", "those", "create", "build", "develop", "make"]
+        words = project_name.split()
+        project_name = " ".join([word for word in words if word.lower() not in common_words])
+        
+        # Make sure we have a valid project name
+        if not project_name or len(project_name) < 3:
+            project_name = "Generated Project"
+            
+        logger.info(f"Final project name: {project_name}")
+        
+        # Initialize the project in the IDE with the extracted name
+        project_description = initial_request or ""
+        self.ide.initialize_project(project_name, project_description)
+        
+        # Update the code generator with the new project root
+        self.code_generator.update_project_root()
+        
+        # Store project name and description in shared memory
+        memory.set_data("project_name", project_name)
+        memory.set_data("project_description", project_description)
+        
         # Create the first PM task to generate clarifying questions
         pm_task = self._create_task(
             agent="Project_Manager",
@@ -429,7 +605,8 @@ class Orchestrator:
         memory.set_data("pm_questions", questions)
         
         return {
-            "questions": questions
+            "questions": questions,
+            "project_name": project_name
         }
     
     def process_pm_clarifications(self, user_answers: str) -> Dict[str, Any]:
@@ -444,6 +621,25 @@ class Orchestrator:
         """
         # Store the user answers
         memory.set_data("user_answers", user_answers)
+        
+        # Check if there's a project name in the user answers
+        # Look for lines like "Project name: XYZ" or "Name: XYZ"
+        import re
+        project_name_match = re.search(r'(?:project\s+name|name):\s*([^\n]+)', user_answers, re.IGNORECASE)
+        
+        if project_name_match:
+            # Update the project name with the user-provided one
+            project_name = project_name_match.group(1).strip()
+            memory.set_data("project_name", project_name)
+            
+            # Update the project in the IDE with the refined name
+            project_description = memory.get_data("project_description")
+            self.ide.initialize_project(project_name, project_description)
+            
+            # Update the code generator with the new project root
+            self.code_generator.update_project_root()
+            
+            logger.info(f"Updated project name to: {project_name}")
         
         # Create the PM task to generate structured requirements
         pm_task = self._create_task(
@@ -534,12 +730,16 @@ class Orchestrator:
         export_path = self.ide.export_project()
         memory.set_data("export_path", export_path)
         
+        # Get project name
+        project_name = memory.get_data("project_name")
+        
         # Check for deadlocks
         if self.deadlock_detected:
             logger.warning("Returning results with deadlock warning")
             return {
                 "success": True,
                 "data": {
+                    "project_name": project_name,
                     "tasks": self.tasks,
                     "architect_output": architect_output,
                     "project_structure": project_structure,
@@ -557,6 +757,7 @@ class Orchestrator:
         return {
             "success": True,
             "data": {
+                "project_name": project_name,
                 "tasks": self.tasks,
                 "architect_output": architect_output,
                 "project_structure": project_structure,
@@ -589,6 +790,7 @@ class Orchestrator:
             dependencies = self.ide.analyze_dependencies()
         
         state = {
+            "project_name": memory.get_data("project_name"),
             "initial_request": memory.get_data("initial_request"),
             "pm_questions": memory.get_data("pm_questions"),
             "user_answers": memory.get_data("user_answers"),
@@ -602,6 +804,10 @@ class Orchestrator:
             "test_files": memory.get_data("test_files"),
             "deadlock_detected": self.deadlock_detected
         }
+        
+        # Add VSCode URL if using VSCode integration
+        if self.use_vscode:
+            state["vscode_url"] = self.vscode_url
         
         if self.deadlock_detected:
             state["deadlock_info"] = memory.get_data("deadlock_info")
@@ -618,7 +824,8 @@ class Orchestrator:
         Returns:
             dict: A dictionary with the file content and metadata
         """
-        return self.ide.get_file(file_path)
+        result = self.ide.get_file(file_path)
+        return result or {}
     
     def create_file(self, file_path: str, content: str) -> Dict[str, Any]:
         """
@@ -653,4 +860,9 @@ class Orchestrator:
         Args:
             file_path (str): The path to the file
         """
-        self.ide.delete_file(file_path)
+        # IDEIntegration requires agent, VSCodeIntegration does not
+        from api_server.ide_integration import IDEIntegration
+        if isinstance(self.ide, IDEIntegration):
+            self.ide.delete_file(file_path, agent="user")
+        else:
+            self.ide.delete_file(file_path)

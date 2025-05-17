@@ -32,7 +32,10 @@ else
     fi
 fi
 
+# Set environment variables for VSCode integration
+export USE_VSCODE=true
+
 # Run the application
-echo "Starting Multi-Agent AI Orchestration System..."
+echo "Starting Multi-Agent AI Orchestration System with VSCode integration enabled..."
 cd ..
-python -m api_server.app_v3
+python -m api_server.app

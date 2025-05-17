@@ -28,8 +28,14 @@ class CodeAnalyzer:
         Args:
             project_root (str): The root directory for the generated project
         """
-        self.project_root = project_root
-        logger.info(f"Code Analyzer initialized with project root: {project_root}")
+        # Handle both absolute and relative paths
+        if os.path.isabs(project_root):
+            self.project_root = project_root
+        else:
+            # If it's a relative path, make it absolute
+            self.project_root = os.path.abspath(project_root)
+            
+        logger.info(f"Code Analyzer initialized with project root: {self.project_root}")
     
     def analyze_file(self, file_path: str, file_content: str) -> Dict[str, Any]:
         """

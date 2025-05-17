@@ -12,9 +12,30 @@ import json
 import shutil
 from typing import Dict, List, Any, Optional, Tuple
 
-# Set up logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-logger = logging.getLogger(__name__)
+# --- Common logger setup (shared across the app) ---
+from logging.handlers import RotatingFileHandler
+import logging
+
+LOG_FILE = 'agenteam.log'
+LOG_MAX_BYTES = 10 * 1024 * 1024  # 10 MB
+LOG_BACKUP_COUNT = 10
+
+_common_logger = None
+
+def get_common_logger():
+    global _common_logger
+    if _common_logger is None:
+        _common_logger = logging.getLogger("agenteam")
+        _common_logger.setLevel(logging.DEBUG)
+        handler = RotatingFileHandler(LOG_FILE, maxBytes=LOG_MAX_BYTES, backupCount=LOG_BACKUP_COUNT)
+        formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+        handler.setFormatter(formatter)
+        if not _common_logger.hasHandlers():
+            _common_logger.addHandler(handler)
+    return _common_logger
+
+logger = get_common_logger()
+# --- End common logger setup ---
 
 # Import our enhancement modules
 from api_server.code_analyzer import CodeAnalyzer
@@ -35,7 +56,24 @@ class IDEIntegration:
             project_root (str): The root directory for the generated project
             llm_provider (str): The LLM provider to use for code generation
         """
-        self.project_root = project_root
+        # Define the base projects directory
+        self.projects_dir = os.path.abspath("/home/nkitan/agenteam/projects")
+        
+        # Create the projects directory if it doesn't exist
+        os.makedirs(self.projects_dir, exist_ok=True)
+        
+        # Set the project root within the projects directory
+        if os.path.isabs(project_root):
+            # If an absolute path is provided, extract just the folder name
+            project_folder = os.path.basename(project_root)
+            self.project_root = os.path.join(self.projects_dir, project_folder)
+        else:
+            # If a relative path is provided, use it directly
+            self.project_root = os.path.join(self.projects_dir, project_root)
+            
+        # Create the project directory if it doesn't exist
+        os.makedirs(self.project_root, exist_ok=True)
+        
         self.llm_provider = llm_provider
         self.file_structure = {}
         self.current_files = {}
@@ -70,6 +108,30 @@ class IDEIntegration:
         Returns:
             dict: Project metadata
         """
+        # Create a folder-friendly name from the project name
+        folder_name = project_name.lower().replace(' ', '_').replace('-', '_')
+        # Remove any special characters that might cause issues in folder names
+        import re
+        folder_name = re.sub(r'[^\w\s]', '', folder_name)
+        
+        # Make sure we have a valid folder name
+        if not folder_name or len(folder_name) < 2:
+            folder_name = "generated_project"
+            
+        # Update the project root to use the new folder name within the projects directory
+        self.project_root = os.path.join(self.projects_dir, folder_name)
+        
+        # Create the project directory if it doesn't exist
+        os.makedirs(self.project_root, exist_ok=True)
+        
+        # Log the new project root
+        logger.info(f"Setting project root to: {self.project_root}")
+        
+        # Update enhancement modules with new project root
+        self.code_analyzer = CodeAnalyzer(project_root=self.project_root)
+        self.package_manager = PackageManager(project_root=self.project_root)
+        self.test_generator = TestGenerator(project_root=self.project_root, llm_provider=self.llm_provider)
+        
         self.project_metadata = {
             "name": project_name,
             "description": project_description,
@@ -82,7 +144,7 @@ class IDEIntegration:
         self.current_files = {}
         self.file_history = {}
         
-        logger.info(f"Initialized project: {project_name}")
+        logger.info(f"Initialized project: {project_name} in directory: {self.project_root}")
         return self.project_metadata
     
     def create_file(self, file_path: str, content: str, agent: str) -> Dict[str, Any]:
@@ -124,6 +186,9 @@ class IDEIntegration:
         
         # Update file structure
         self._update_file_structure(file_path, file_metadata)
+        
+        # Write the file to disk
+        self._write_file_to_disk(file_path, content)
         
         logger.info(f"Created file: {file_path} by {agent}")
         return file_metadata
@@ -167,6 +232,9 @@ class IDEIntegration:
         
         # Update file structure
         self._update_file_structure(file_path, file_metadata)
+        
+        # Write the file to disk
+        self._write_file_to_disk(file_path, content)
         
         logger.info(f"Updated file: {file_path} by {agent} (version {new_version})")
         return file_metadata
@@ -273,11 +341,11 @@ class IDEIntegration:
             os.makedirs(os.path.dirname(full_path), exist_ok=True)
             
             # Write file
-            with open(full_path, 'w') as f:
+            with open(full_path, 'w', encoding='utf-8') as f:
                 f.write(content)
         
         # Write project metadata
-        with open(os.path.join(export_dir, 'project_metadata.json'), 'w') as f:
+        with open(os.path.join(export_dir, 'project_metadata.json'), 'w', encoding='utf-8') as f:
             json.dump(self.project_metadata, f, indent=2)
         
         logger.info(f"Exported project to: {export_dir}")
@@ -545,6 +613,29 @@ class IDEIntegration:
         
         # Add the file to the structure
         current_dict[parts[-1]] = metadata
+    
+    def _write_file_to_disk(self, file_path: str, content: str) -> None:
+        """
+        Write a file to disk.
+        
+        Args:
+            file_path (str): The path to the file (relative to project root)
+            content (str): The content of the file
+        """
+        try:
+            # Create full path
+            full_path = os.path.join(self.project_root, file_path)
+            
+            # Create directory if it doesn't exist
+            os.makedirs(os.path.dirname(full_path), exist_ok=True)
+            
+            # Write file
+            with open(full_path, 'w', encoding='utf-8') as f:
+                f.write(content)
+                
+            logger.info(f"Wrote file to disk: {full_path}")
+        except Exception as e:
+            logger.error(f"Error writing file to disk: {file_path} - {str(e)}")
     
     def _remove_from_file_structure(self, file_path: str) -> None:
         """

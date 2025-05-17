@@ -1,0 +1,130 @@
+2025-05-17 14:41:54,814 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-17 14:41:54,814 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-17 14:41:54,814 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-17 14:41:54,822 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-17 14:41:54,822 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-17 14:41:54,822 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-17 14:42:10,997 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-17 14:42:10,997 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-17 14:42:10,997 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-17 14:42:11,006 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-17 14:42:11,006 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-17 14:42:11,006 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-17 14:42:20,178 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-17 14:42:20,178 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-17 14:42:20,178 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-17 14:42:20,188 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-17 14:42:20,188 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-17 14:42:20,188 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-17 14:42:43,378 - agenteam - INFO - Using LLM provider: gemini
+2025-05-17 14:42:43,378 - agenteam - INFO - Using project root: generated_project
+2025-05-17 14:42:43,378 - agenteam - INFO - VSCode integration: enabled (value: true)
+2025-05-17 14:42:43,384 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-17 14:42:43,384 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-17 14:42:43,384 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-17 14:42:43,395 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-17 14:42:43,395 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-17 14:42:43,395 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-17 14:42:43,395 - agenteam - INFO - Starting server on 0.0.0.0:5000
+2025-05-17 14:42:43,395 - agenteam - INFO - VSCode URL: http://localhost:8080
+2025-05-17 14:42:43,395 - agenteam - INFO - Access VSCode directly at: http://localhost:5000/vscode
+2025-05-17 14:56:03,092 - agenteam - INFO - Extracted project name using pattern 1: management tool for freelance developers with time tracking
+2025-05-17 14:56:03,092 - agenteam - INFO - Final project name: management tool for freelance developers with t...
+2025-05-17 14:56:06,265 - agenteam - INFO - Code Generator updated project root to: /home/nkitan/agenteam/projects/management_tool_for_freelance_developers_with_t
+2025-05-17 14:56:06,265 - agenteam - INFO - Created task 7adaf994 for Project_Manager: Generate clarifying questions
+2025-05-17 14:56:06,265 - agenteam - INFO - Agent Project_Manager permissions: {'use_vscode': False, 'use_mcp': False, 'use_system_architect_panel': False, 'use_code_panel': False}
+2025-05-17 14:56:06,265 - agenteam - INFO - Generating PM questions for task 7adaf994
+2025-05-17 14:56:06,265 - agenteam - INFO - LLM call: provider=gemini, agent_stage=pm_stage_1
+2025-05-17 14:56:10,535 - agenteam - INFO - LLM call successful for pm_stage_1
+2025-05-17 14:56:10,536 - agenteam - DEBUG - Response: 1.  What type of application is envisioned (e.g., web application, mobile app, desktop software)?
+2....
+2025-05-17 14:56:10,536 - agenteam - INFO - Task 7adaf994 output: 1.  What type of application is envisioned (e.g., web application, mobile app, desktop software)?
+2....
+2025-05-17 14:56:10,536 - agenteam - INFO - Task 7adaf994 completed
+2025-05-17 14:57:41,388 - agenteam - INFO - Created task bc7ba89b for Project_Manager: Generate structured requirements
+2025-05-17 14:57:41,388 - agenteam - INFO - Agent Project_Manager permissions: {'use_vscode': False, 'use_mcp': False, 'use_system_architect_panel': False, 'use_code_panel': False}
+2025-05-17 14:57:41,388 - agenteam - INFO - Generating PM structured requirements for task bc7ba89b
+2025-05-17 14:57:41,388 - agenteam - INFO - LLM call: provider=gemini, agent_stage=pm_stage_2
+2025-05-17 14:57:52,727 - agenteam - INFO - LLM call successful for pm_stage_2
+2025-05-17 14:57:52,727 - agenteam - DEBUG - Response: Okay, here is the structured requirements document for the freelance developer project management to...
+2025-05-17 14:57:52,728 - agenteam - INFO - Task bc7ba89b output: Okay, here is the structured requirements document for the freelance developer project management to...
+2025-05-17 14:57:52,728 - agenteam - INFO - Task bc7ba89b completed
+2025-05-17 14:57:52,728 - agenteam - INFO - Created task 54d16c1c for System_Architect: Generate system design and dependencies
+2025-05-17 14:57:52,728 - agenteam - INFO - Agent System_Architect permissions: {'use_vscode': False, 'use_mcp': False, 'use_system_architect_panel': True, 'use_code_panel': False}
+2025-05-17 14:57:52,728 - agenteam - INFO - Generating System Architect design for task 54d16c1c
+2025-05-17 14:57:52,728 - agenteam - INFO - LLM call: provider=gemini, agent_stage=system_architect
+2025-05-17 14:58:52,137 - agenteam - ERROR - LLM call failed for system_architect: Error calling Gemini API: 500 An internal error has occurred. Please retry or report in https://developers.generativeai.google/guide/troubleshooting
+2025-05-17 14:58:52,138 - agenteam - ERROR - Error calling LLM for task 54d16c1c: Error calling Gemini API: 500 An internal error has occurred. Please retry or report in https://developers.generativeai.google/guide/troubleshooting
+2025-05-17 14:58:52,138 - agenteam - ERROR - Architect task failed: Error calling LLM: Error calling Gemini API: 500 An internal error has occurred. Please retry or report in https://developers.generativeai.google/guide/troubleshooting
+2025-05-17 15:09:53,255 - agenteam - INFO - Using LLM provider: gemini
+2025-05-17 15:09:53,256 - agenteam - INFO - Using project root: generated_project
+2025-05-17 15:09:53,256 - agenteam - INFO - VSCode integration: enabled (value: true)
+2025-05-17 15:09:53,264 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-17 15:09:53,264 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-17 15:09:53,264 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-17 15:09:53,272 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-17 15:09:53,272 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-17 15:09:53,273 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-17 15:09:53,273 - agenteam - INFO - Starting server on 0.0.0.0:5000
+2025-05-17 15:09:53,273 - agenteam - INFO - VSCode URL: http://localhost:8080
+2025-05-17 15:09:53,273 - agenteam - INFO - Access VSCode directly at: http://localhost:5000/vscode
+2025-05-17 15:22:36,272 - agenteam - INFO - Using LLM provider: gemini
+2025-05-17 15:22:36,273 - agenteam - INFO - Using project root: generated_project
+2025-05-17 15:22:36,273 - agenteam - INFO - VSCode integration: enabled (value: true)
+2025-05-17 15:22:36,282 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-17 15:22:36,282 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-17 15:22:36,283 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-17 15:22:36,292 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-17 15:22:36,292 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-17 15:22:36,292 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-17 15:22:36,293 - agenteam - INFO - Starting server on 0.0.0.0:5000
+2025-05-17 15:22:36,293 - agenteam - INFO - VSCode URL: http://localhost:8080
+2025-05-17 15:22:36,293 - agenteam - INFO - Access VSCode directly at: http://localhost:5000/vscode
+2025-05-17 15:24:34,708 - agenteam - INFO - Using LLM provider: gemini
+2025-05-17 15:24:34,708 - agenteam - INFO - Using project root: generated_project
+2025-05-17 15:24:34,708 - agenteam - INFO - VSCode integration: enabled (value: true)
+2025-05-17 15:24:34,716 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-17 15:24:34,716 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-17 15:24:34,716 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-17 15:24:34,726 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-17 15:24:34,726 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-17 15:24:34,726 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-17 15:24:34,727 - agenteam - INFO - Starting server on 0.0.0.0:5000
+2025-05-17 15:24:34,727 - agenteam - INFO - VSCode URL: http://localhost:8080
+2025-05-17 15:24:34,727 - agenteam - INFO - Access VSCode directly at: http://localhost:5000/vscode
+2025-05-17 15:25:29,940 - agenteam - INFO - Using LLM provider: gemini
+2025-05-17 15:25:29,940 - agenteam - INFO - Using project root: generated_project
+2025-05-17 15:25:29,940 - agenteam - INFO - VSCode integration: enabled (value: true)
+2025-05-17 15:25:29,946 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-17 15:25:29,946 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-17 15:25:29,946 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-17 15:25:29,955 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-17 15:25:29,955 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-17 15:25:29,955 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-17 15:25:29,956 - agenteam - INFO - Starting server on 0.0.0.0:5000
+2025-05-17 15:25:29,956 - agenteam - INFO - VSCode URL: http://localhost:8080
+2025-05-17 15:25:29,956 - agenteam - INFO - Access VSCode directly at: http://localhost:5000/vscode
+2025-05-17 15:25:57,133 - agenteam - INFO - Using LLM provider: gemini
+2025-05-17 15:25:57,133 - agenteam - INFO - Using project root: generated_project
+2025-05-17 15:25:57,134 - agenteam - INFO - VSCode integration: enabled (value: true)
+2025-05-17 15:25:57,140 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-17 15:25:57,140 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-17 15:25:57,140 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-17 15:25:57,148 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-17 15:25:57,148 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-17 15:25:57,148 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-17 15:25:57,148 - agenteam - INFO - Starting server on 0.0.0.0:5000
+2025-05-17 15:25:57,149 - agenteam - INFO - VSCode URL: http://localhost:8080
+2025-05-17 15:25:57,149 - agenteam - INFO - Access VSCode directly at: http://localhost:5000/vscode
+2025-05-17 15:30:05,860 - agenteam - INFO - Using LLM provider: gemini
+2025-05-17 15:30:05,860 - agenteam - INFO - Using project root: generated_project
+2025-05-17 15:30:05,860 - agenteam - INFO - VSCode integration: enabled (value: true)
+2025-05-17 15:30:05,868 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-17 15:30:05,868 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-17 15:30:05,868 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-17 15:30:05,877 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-17 15:30:05,877 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-17 15:30:05,877 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-17 15:30:05,877 - agenteam - INFO - Starting server on 0.0.0.0:5000
+2025-05-17 15:30:05,877 - agenteam - INFO - VSCode URL: http://localhost:8080
+2025-05-17 15:30:05,877 - agenteam - INFO - Access VSCode directly at: http://localhost:5000/vscode

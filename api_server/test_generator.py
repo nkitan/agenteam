@@ -30,9 +30,15 @@ class TestGenerator:
             project_root (str): The root directory for the generated project
             llm_provider (str): The LLM provider to use
         """
-        self.project_root = project_root
+        # Handle both absolute and relative paths
+        if os.path.isabs(project_root):
+            self.project_root = project_root
+        else:
+            # If it's a relative path, make it absolute
+            self.project_root = os.path.abspath(project_root)
+            
         self.llm_provider = llm_provider
-        logger.info(f"Test Generator initialized with project root: {project_root}")
+        logger.info(f"Test Generator initialized with project root: {self.project_root}")
     
     def generate_tests(self, files: Dict[str, str], project_context: Dict[str, Any]) -> Dict[str, Any]:
         """
@@ -371,7 +377,7 @@ Generated Test Content:
 """
         
         # Call the LLM
-        llm_response = call_llm(self.llm_provider, prompt, "test_generator_python")
+        llm_response = call_llm(self.llm_provider, prompt, "test_generator_python", model=getattr(self, 'llm_model', None))
         
         if not llm_response["success"]:
             # If the LLM call fails, generate a basic test file
@@ -438,7 +444,7 @@ Generated Test Content:
 """
         
         # Call the LLM
-        llm_response = call_llm(self.llm_provider, prompt, "test_generator_javascript")
+        llm_response = call_llm(self.llm_provider, prompt, "test_generator_javascript", model=getattr(self, 'llm_model', None))
         
         if not llm_response["success"]:
             # If the LLM call fails, generate a basic test file

@@ -7,31 +7,114 @@ advanced code generation techniques similar to those used by GitHub Copilot.
 
 import re
 import logging
-from typing import Dict, List, Any, Optional, Tuple
+from typing import Dict, List, Any, Optional, Tuple, Union
+
+from api_server.ide_integration import IDEIntegration
+from api_server.vscode_integration import VSCodeIntegration
+from api_server.llm_service import call_llm
+
+# --- Common logger setup (shared across the app) ---
+from logging.handlers import RotatingFileHandler
+
+LOG_FILE = 'agenteam.log'
+LOG_MAX_BYTES = 10 * 1024 * 1024  # 10 MB
+LOG_BACKUP_COUNT = 10
+
+_common_logger = None
+
+def get_common_logger():
+    global _common_logger
+    if _common_logger is None:
+        _common_logger = logging.getLogger("agenteam")
+        _common_logger.setLevel(logging.DEBUG)
+        handler = RotatingFileHandler(LOG_FILE, maxBytes=LOG_MAX_BYTES, backupCount=LOG_BACKUP_COUNT)
+        formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+        handler.setFormatter(formatter)
+        if not _common_logger.hasHandlers():
+            _common_logger.addHandler(handler)
+    return _common_logger
+
+logger = get_common_logger()
+# --- End common logger setup ---
 
 from api_server.ide_integration import IDEIntegration
 from api_server.llm_service import call_llm
-
-# Set up logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-logger = logging.getLogger(__name__)
 
 class CodeGenerator:
     """
     Generates code for a codebase using advanced code generation techniques.
     """
     
-    def __init__(self, ide_integration: IDEIntegration, llm_provider: str = "gemini"):
+    def __init__(self, ide_integration: Union[IDEIntegration, VSCodeIntegration], llm_provider: str = "gemini"):
         """
         Initialize the code generator.
         
         Args:
-            ide_integration (IDEIntegration): The IDE integration instance
+            ide_integration (IDEIntegration or VSCodeIntegration): The IDE integration instance
             llm_provider (str): The LLM provider to use
         """
         self.ide = ide_integration
         self.llm_provider = llm_provider
-        logger.info(f"Code Generator initialized with LLM provider: {llm_provider}")
+        # Get the project root from the IDE integration
+        self.project_root = ide_integration.project_root
+        logger.info(f"Code Generator initialized with LLM provider: {llm_provider} and project root: {self.project_root}")
+    
+    def update_project_root(self):
+        """
+        Update the project root from the IDE integration.
+        This should be called when the project root changes.
+        """
+        self.project_root = self.ide.project_root
+        logger.info(f"Code Generator updated project root to: {self.project_root}")
+    
+    def process_code_generation(self, task: Dict[str, Any]) -> None:
+        """
+        Process code generation for a task.
+        
+        This method extracts code blocks from the task output and creates files in the IDE.
+        
+        Args:
+            task (dict): The task containing the code to process
+        """
+        logger.info(f"Processing code generation for task {task['id']}")
+        
+        # Skip if the task has no output content
+        if not task.get("output_content"):
+            logger.warning(f"Task {task['id']} has no output content to process")
+            return
+        
+        logger.info(f"Task output content: {task.get('output_content')}")
+        files = self._parse_code_files(task["output_content"])
+        
+        if not files:
+            logger.warning(f"No code files found in output of task {task['id']}. Output content: {task.get('output_content')}")
+            return
+        
+        # Create or update files in the IDE
+        created_files = []
+        for file_path, content in files.items():
+            try:
+                # Check if file already exists
+                existing_file = self.ide.get_file(file_path)
+                if existing_file:
+                    # Update existing file
+                    file_metadata = self.ide.update_file(file_path, content, task["agent"])
+                    logger.info(f"Updated file {file_path} for task {task['id']}")
+                else:
+                    # Create new file
+                    file_metadata = self.ide.create_file(file_path, content, task["agent"])
+                    logger.info(f"Created file {file_path} for task {task['id']}")
+                
+                created_files.append({
+                    "path": file_path,
+                    "metadata": file_metadata
+                })
+            except Exception as e:
+                logger.error(f"Error creating/updating file {file_path}: {str(e)}")
+        
+        # Store the created files in the task
+        task["created_files"] = created_files
+        logger.info(f"Created/updated {len(created_files)} files for task {task['id']}")
     
     def generate_code(self, agent: str, task_description: str, context: Dict[str, Any]) -> Dict[str, Any]:
         """
@@ -77,7 +160,7 @@ class CodeGenerator:
         prompt = self._create_backend_prompt(task_description, project_requirements, architect_specs)
         
         # Call the LLM
-        llm_response = call_llm(self.llm_provider, prompt, "backend_developer_code_gen")
+        llm_response = call_llm(self.llm_provider, prompt, "backend_developer_code_gen", model=getattr(self, 'llm_model', None))
         
         if not llm_response["success"]:
             return llm_response
@@ -130,7 +213,7 @@ class CodeGenerator:
         prompt = self._create_frontend_prompt(task_description, project_requirements, architect_specs, ui_ux_specs)
         
         # Call the LLM
-        llm_response = call_llm(self.llm_provider, prompt, "frontend_developer_code_gen")
+        llm_response = call_llm(self.llm_provider, prompt, "frontend_developer_code_gen", model=getattr(self, 'llm_model', None))
         
         if not llm_response["success"]:
             return llm_response
@@ -182,9 +265,10 @@ class CodeGenerator:
         prompt = self._create_ui_ux_prompt(task_description, project_requirements, architect_specs)
         
         # Call the LLM
-        llm_response = call_llm(self.llm_provider, prompt, "ui_ux_design_specs")
+        llm_response = call_llm(self.llm_provider, prompt, "ui_ux_design_specs", model=getattr(self, 'llm_model', None))
         
         if not llm_response["success"]:
+            logger.error(f"LLM call failed: {llm_response}")
             return llm_response
         
         # Create a UI/UX specs file

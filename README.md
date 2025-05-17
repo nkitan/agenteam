@@ -20,6 +20,10 @@ A Flask-based API server with a web GUI client that orchestrates interactions be
 - Package management
 - Test generation and execution
 - Project export and ZIP archive creation
+- VSCode integration via code-server
+- Git repository initialization and management
+- Terminal command execution
+- Separate project report generation
 
 ## Getting Started
 
@@ -27,6 +31,8 @@ A Flask-based API server with a web GUI client that orchestrates interactions be
 
 - Python 3.7+
 - pip (Python package manager)
+- code-server (optional, for VSCode integration)
+  - Install with: `npm install -g code-server`
 
 ### Installation
 
@@ -57,6 +63,13 @@ OPENAI_API_KEY=your_openai_api_key_here
 
 # Choose your default provider
 LLM_PROVIDER=gemini  # Options: gemini, ollama, openai
+
+# Enable VSCode integration (requires code-server)
+USE_VSCODE=false  # Options: true, false
+
+# VSCode integration settings (if enabled)
+CODE_SERVER_URL=http://localhost:8080
+CODE_SERVER_PASSWORD=your_password_here
 ```
 
 ### Running the Application
@@ -67,11 +80,18 @@ cd api_server
 python app.py
 ```
 
-2. If you haven't set the `LLM_PROVIDER` environment variable, you'll be prompted to select a provider.
+2. If you haven't set the environment variables, you'll be prompted to:
+   - Select an LLM provider
+   - Enable or disable VSCode integration
 
 3. Open your web browser and navigate to:
 ```
 http://localhost:5000
+```
+
+4. If VSCode integration is enabled, you can access the VSCode interface at:
+```
+http://localhost:5000/vscode
 ```
 
 ## Usage
@@ -83,8 +103,14 @@ http://localhost:5000
 5. View the design output and dependencies.
 6. Explore the generated codebase using the file browser.
 7. Analyze code quality, manage dependencies, and run tests using the provided tools.
-8. Download the complete project as a ZIP file.
-9. Use the "Start New Project" button to reset and start over.
+8. If VSCode integration is enabled:
+   - Open the VSCode interface to edit the code directly
+   - Use the terminal to run commands
+   - Initialize a Git repository and manage version control
+9. Download options:
+   - Download the complete project as a ZIP file
+   - Download the project report separately
+10. Use the "Start New Project" button to reset and start over.
 
 ## Project Structure
 
@@ -117,6 +143,7 @@ You can configure the application using environment variables in the `.env` file
 - `PROJECT_ROOT`: Set to the root directory for the generated project (default: "generated_project")
 - `HOST`: Host to bind the server to (default: "0.0.0.0")
 - `PORT`: Port to run the server on (default: 5000)
+- `USE_VSCODE`: Set to "true" to enable VSCode integration (default: "false")
 
 Provider-specific variables:
 - `GEMINI_API_KEY`: Your Google Gemini API key
@@ -125,6 +152,10 @@ Provider-specific variables:
 - `OLLAMA_MODEL_NAME`: Ollama model to use (default: "llama2")
 - `OPENAI_API_KEY`: Your OpenAI API key
 - `OPENAI_MODEL_NAME`: OpenAI model to use (default: "gpt-4")
+
+VSCode integration variables:
+- `CODE_SERVER_URL`: URL for the code-server instance (default: "http://localhost:8080")
+- `CODE_SERVER_PASSWORD`: Password for the code-server instance
 
 ## API Endpoints
 
@@ -135,6 +166,7 @@ The application provides the following API endpoints:
 - `POST /api/project/init`: Initialize a new project
 - `POST /api/project/process_answers`: Process user answers to PM questions
 - `GET /api/project/download`: Download the generated project as a ZIP file
+- `GET /api/project/report`: Download the project report as a ZIP file
 - `GET /api/project/zip`: Create and download a ZIP archive of the project
 - `POST /api/reset`: Reset the project state
 
@@ -156,3 +188,9 @@ The application provides the following API endpoints:
 ### Testing
 - `POST /api/tests/generate`: Generate tests for the project
 - `POST /api/tests/run`: Run the tests for the project
+
+### VSCode Integration
+- `GET /api/vscode/url`: Get the URL of the VSCode instance
+- `GET /vscode`: Redirect to the VSCode instance
+- `POST /api/vscode/command`: Execute a command in the VSCode terminal
+- `POST /api/vscode/git/init`: Initialize a Git repository in the project directory

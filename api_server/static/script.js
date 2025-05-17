@@ -30,6 +30,7 @@ const startProjectBtn = document.getElementById('start-project-btn');
 const clearAnswersBtn = document.getElementById('clear-answers-btn');
 const submitAnswersBtn = document.getElementById('submit-answers-btn');
 const copyOutputBtn = document.getElementById('copy-output-btn');
+const openVSCodeBtn = document.getElementById('open-vscode-btn');
 const newProjectBtn = document.getElementById('new-project-btn');
 
 // Tab buttons
@@ -38,6 +39,9 @@ const tabContents = document.querySelectorAll('.tab-content');
 
 // API base URL (change if needed)
 const API_BASE_URL = '';
+
+// Number of example project requests (update this if you add/remove examples)
+const EXAMPLE_COUNT = 13;
 
 /**
  * Initialize the application
@@ -48,6 +52,9 @@ function init() {
     
     // Set up event listeners
     setupEventListeners();
+    
+    // Initialize the example button text
+    document.getElementById('load-example-btn').textContent = `Cycle Examples (${EXAMPLE_COUNT})`;
 }
 
 /**
@@ -55,7 +62,7 @@ function init() {
  */
 async function checkApiConnection() {
     try {
-        const response = await fetch(`${API_BASE_URL}/api/project_state`);
+        const response = await fetch(`${API_BASE_URL}/api/project/state`);
         if (response.ok) {
             const data = await response.json();
             updateProviderBadge('Connected');
@@ -99,6 +106,9 @@ function restoreProjectState(state) {
     if (state.pm_questions) {
         pmQuestionsDiv.textContent = state.pm_questions;
         pmInteractionArea.classList.remove('hidden');
+    } else if (state.questions) {
+        pmQuestionsDiv.textContent = state.questions;
+        pmInteractionArea.classList.remove('hidden');
     }
     
     // Restore user answers
@@ -136,6 +146,10 @@ function setupEventListeners() {
     // Clear request button
     clearRequestBtn.addEventListener('click', () => {
         initialRequestTextarea.value = '';
+        // Reset the example index
+        initialRequestTextarea.removeAttribute('data-example-index');
+        // Reset the button text
+        loadExampleBtn.textContent = `Cycle Examples (${EXAMPLE_COUNT})`;
     });
     
     // Start project button
@@ -151,6 +165,9 @@ function setupEventListeners() {
     
     // Copy output button
     copyOutputBtn.addEventListener('click', copyOutputToClipboard);
+    
+    // Open VSCode button
+    openVSCodeBtn.addEventListener('click', openVSCodeEditor);
     
     // New project button
     newProjectBtn.addEventListener('click', startNewProject);
@@ -174,11 +191,70 @@ function setupEventListeners() {
  * Load an example project request
  */
 function loadExampleRequest() {
-    initialRequestTextarea.value = 
+    // Array of example project requests
+    const exampleRequests = [
         "I want to build a recipe sharing application where users can upload, " +
         "search, and rate recipes. The app should allow filtering by ingredients " +
         "and dietary restrictions. Users should be able to create accounts, save " +
-        "favorite recipes, and leave comments.";
+        "favorite recipes, and leave comments.",
+        
+        "Create a task management system for small teams with features like task assignment, " +
+        "due dates, priority levels, and progress tracking. Include a dashboard that shows " +
+        "team performance metrics and upcoming deadlines.",
+        
+        "Build a personal finance tracker that helps users monitor their spending habits, " +
+        "set budgets, and visualize their financial data. Include features for categorizing " +
+        "transactions, setting savings goals, and generating monthly reports.",
+        
+        "Develop a language learning application with flashcards, quizzes, and progress tracking. " +
+        "Users should be able to create custom study sets, practice pronunciation, and compete " +
+        "with friends through leaderboards.",
+        
+        "Create a fitness tracking app that allows users to log workouts, track nutrition, " +
+        "and set fitness goals. Include features for creating custom workout routines, " +
+        "monitoring progress with charts, and sharing achievements on social media.",
+        
+        "Build an e-commerce platform for local artisans to sell handmade products. " +
+        "Include features for product listings, shopping cart, secure checkout, " +
+        "customer reviews, and seller analytics dashboard.",
+        
+        "Develop a weather application that provides detailed forecasts, severe weather alerts, " +
+        "and historical weather data. Include features like interactive maps, hourly predictions, " +
+        "and customizable notification settings.",
+        
+        "Create a social media platform for book lovers where users can track their reading progress, " +
+        "write reviews, join virtual book clubs, and discover new books based on their preferences.",
+        
+        "Build a project management tool for freelance developers with time tracking, " +
+        "client management, invoice generation, and project milestone tracking.",
+        
+        "Develop a travel planning application that helps users create itineraries, " +
+        "find local attractions, track expenses, and share their experiences with friends.",
+        
+        "Create a home inventory management system that helps users catalog their belongings, " +
+        "track warranties, estimate values for insurance purposes, and manage maintenance schedules.",
+        
+        "Build a collaborative document editor with real-time editing, version history, " +
+        "commenting, and permission controls for team projects.",
+        
+        "Develop a mental health tracking app that allows users to journal their thoughts, " +
+        "track mood patterns, practice guided meditation, and set wellness goals."
+    ];
+    
+    // Get the current example or default to -1
+    let currentExampleIndex = parseInt(initialRequestTextarea.getAttribute('data-example-index') || '-1');
+    
+    // Move to the next example
+    currentExampleIndex = (currentExampleIndex + 1) % exampleRequests.length;
+    
+    // Update the textarea with the new example
+    initialRequestTextarea.value = exampleRequests[currentExampleIndex];
+    
+    // Store the current index as a data attribute
+    initialRequestTextarea.setAttribute('data-example-index', currentExampleIndex.toString());
+    
+    // Update the button text to show which example is displayed
+    loadExampleBtn.textContent = `Example ${currentExampleIndex + 1}/${exampleRequests.length}`;
 }
 
 /**
@@ -196,7 +272,7 @@ async function handleStartProject() {
     startProjectBtn.disabled = true;
     
     try {
-        const response = await fetch(`${API_BASE_URL}/api/start_project`, {
+        const response = await fetch(`${API_BASE_URL}/api/project/init`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -210,7 +286,7 @@ async function handleStartProject() {
         
         if (data.success) {
             // Display PM questions
-            pmQuestionsDiv.textContent = data.data.pm_questions;
+            pmQuestionsDiv.textContent = data.data.questions;
             pmInteractionArea.classList.remove('hidden');
             
             // Scroll to PM interaction area
@@ -243,7 +319,7 @@ async function handleSubmitAnswers() {
     submitAnswersBtn.disabled = true;
     
     try {
-        const response = await fetch(`${API_BASE_URL}/api/submit_answers`, {
+        const response = await fetch(`${API_BASE_URL}/api/project/process_answers`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -255,21 +331,42 @@ async function handleSubmitAnswers() {
         
         const data = await response.json();
         
+        // Log the response data for debugging
+        console.log('Response data:', data);
+        
         if (data.success) {
             // Process and display tasks
             const tasks = data.data.tasks || [];
             
+            // Log tasks for debugging
+            console.log('Tasks:', tasks);
+            
             // Get the architect output from the response data
             const architectOutput = data.data.architect_output || '';
+            console.log('Architect output:', architectOutput);
+            
             if (architectOutput) {
                 architectOutputDiv.textContent = architectOutput;
             } else {
                 // Find the System Architect task
                 const saTask = tasks.find(task => task.agent === 'System_Architect' && task.status === 'completed');
+                console.log('System Architect task:', saTask);
+                
                 if (saTask) {
                     architectOutputDiv.textContent = saTask.output_content || 'No content available';
                 } else {
-                    architectOutputDiv.textContent = 'System Architect output not available.';
+                    // Try to find any task with System_Architect in the name
+                    const anyArchitectTask = tasks.find(task => 
+                        task.agent && task.agent.includes('Architect') && 
+                        task.status === 'completed' && 
+                        task.output_content
+                    );
+                    
+                    if (anyArchitectTask) {
+                        architectOutputDiv.textContent = anyArchitectTask.output_content;
+                    } else {
+                        architectOutputDiv.textContent = 'System Architect output not available. Please check the server logs.';
+                    }
                 }
             }
             
@@ -474,6 +571,33 @@ function displayCodeSnippets(tasks) {
     // Group tasks by agent type
     const backendTasks = codeTasks.filter(task => task.agent === 'Backend_Developer');
     const frontendTasks = codeTasks.filter(task => task.agent === 'Frontend_Developer');
+    
+    // Add VSCode links if available
+    if (backendTasks.some(task => task.vscode_url) || frontendTasks.some(task => task.vscode_url)) {
+        const vscodeLinkDiv = document.createElement('div');
+        vscodeLinkDiv.className = 'vscode-integration';
+        vscodeLinkDiv.innerHTML = '<h2>VSCode Integration</h2><p>Open the code in VSCode for a better development experience:</p>';
+        
+        if (backendTasks.some(task => task.vscode_url)) {
+            const backendLink = document.createElement('a');
+            backendLink.href = backendTasks.find(task => task.vscode_url).vscode_url;
+            backendLink.target = '_blank';
+            backendLink.className = 'vscode-link';
+            backendLink.textContent = 'Open Backend Code in VSCode';
+            vscodeLinkDiv.appendChild(backendLink);
+        }
+        
+        if (frontendTasks.some(task => task.vscode_url)) {
+            const frontendLink = document.createElement('a');
+            frontendLink.href = frontendTasks.find(task => task.vscode_url).vscode_url;
+            frontendLink.target = '_blank';
+            frontendLink.className = 'vscode-link';
+            frontendLink.textContent = 'Open Frontend Code in VSCode';
+            vscodeLinkDiv.appendChild(frontendLink);
+        }
+        
+        codeSnippetsDiv.appendChild(vscodeLinkDiv);
+    }
     
     // Display backend code snippets
     if (backendTasks.length > 0) {
@@ -838,14 +962,30 @@ function saveCodeChanges(taskId, updatedCode, statusIndicator, saveButton) {
 function displayDesignSpecs(tasks) {
     designSpecsDiv.innerHTML = '';
     
-    const uiuxTasks = tasks.filter(task => 
+    // Log tasks for debugging
+    console.log('Looking for UI/UX Designer tasks:', tasks);
+    
+    // First try to find tasks with the exact agent name
+    let uiuxTasks = tasks.filter(task => 
         task.agent === 'UI_UX_Designer' && 
         task.status === 'completed' && 
         task.output_content
     );
     
+    // If no tasks found, try with a more flexible search
     if (uiuxTasks.length === 0) {
-        designSpecsDiv.textContent = 'No design specifications available.';
+        uiuxTasks = tasks.filter(task => 
+            task.agent && 
+            (task.agent.includes('UI') || task.agent.includes('UX') || task.agent.includes('Design')) && 
+            task.status === 'completed' && 
+            task.output_content
+        );
+    }
+    
+    console.log('Found UI/UX Designer tasks:', uiuxTasks);
+    
+    if (uiuxTasks.length === 0) {
+        designSpecsDiv.textContent = 'No design specifications available. Please check the server logs.';
         return;
     }
     
@@ -914,6 +1054,34 @@ function copyOutputToClipboard() {
 }
 
 /**
+ * Open the VSCode editor in a new tab
+ */
+async function openVSCodeEditor() {
+    try {
+        updateStatus('Getting VSCode URL...');
+        
+        const response = await fetch(`${API_BASE_URL}/api/vscode/url`);
+        const data = await response.json();
+        
+        if (data.success) {
+            // Open VSCode in a new tab
+            window.open(data.data.url, '_blank');
+            updateStatus('VSCode editor opened in a new tab.');
+        } else {
+            updateStatus(`Error: ${data.error}`, true);
+            
+            // If VSCode is not enabled, show a message
+            if (data.error.includes('not enabled')) {
+                alert('VSCode integration is not enabled. Please enable it in the .env file by setting USE_VSCODE=true and restart the server.');
+            }
+        }
+    } catch (error) {
+        console.error('API error:', error);
+        updateStatus('Error connecting to the server. Please try again.', true);
+    }
+}
+
+/**
  * Start a new project
  */
 async function startNewProject() {
@@ -966,3 +1134,70 @@ function updateStatus(message, isError = false) {
 
 // Initialize the application when the DOM is loaded
 document.addEventListener('DOMContentLoaded', init);
+
+// --- LLM Config Settings Modal Logic ---
+const openSettingsBtn = document.getElementById('open-settings-btn');
+const settingsModal = document.getElementById('settings-modal');
+const closeSettingsBtn = document.getElementById('close-settings-btn');
+const llmConfigForm = document.getElementById('llm-config-form');
+const llmConfigTableBody = document.getElementById('llm-config-table-body');
+
+function openSettingsModal() {
+    settingsModal.classList.remove('hidden');
+    fetchLLMConfig();
+}
+function closeSettingsModal() {
+    settingsModal.classList.add('hidden');
+}
+openSettingsBtn.addEventListener('click', openSettingsModal);
+closeSettingsBtn.addEventListener('click', closeSettingsModal);
+window.addEventListener('click', (e) => {
+    if (e.target === settingsModal) closeSettingsModal();
+});
+
+function fetchLLMConfig() {
+    fetch(`${API_BASE_URL}/api/llm-config`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.success && data.config) {
+                renderLLMConfigTable(data.config);
+            }
+        });
+}
+function renderLLMConfigTable(config) {
+    llmConfigTableBody.innerHTML = '';
+    Object.entries(config).forEach(([agent, {provider, model}]) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${agent}</td>
+            <td><input type="text" name="provider-${agent}" value="${provider}" /></td>
+            <td><input type="text" name="model-${agent}" value="${model}" /></td>
+        `;
+        llmConfigTableBody.appendChild(row);
+    });
+}
+llmConfigForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const rows = llmConfigTableBody.querySelectorAll('tr');
+    const newConfig = {};
+    rows.forEach(row => {
+        const agent = row.children[0].textContent;
+        const provider = row.children[1].querySelector('input').value.trim();
+        const model = row.children[2].querySelector('input').value.trim();
+        newConfig[agent] = {provider, model};
+    });
+    fetch(`${API_BASE_URL}/api/llm-config`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({config: newConfig})
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            closeSettingsModal();
+            statusMessageDiv.textContent = 'LLM config updated!';
+        } else {
+            alert('Failed to update config: ' + (data.error || 'Unknown error'));
+        }
+    });
+});

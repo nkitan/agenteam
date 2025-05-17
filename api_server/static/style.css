@@ -139,6 +139,16 @@ button:hover {
     background-color: var(--primary-dark);
 }
 
+.secondary-btn {
+    background-color: var(--secondary-color);
+    color: white;
+    border-color: var(--secondary-color);
+}
+
+.secondary-btn:hover {
+    background-color: #5a6268;
+}
+
 /* Output boxes */
 .output-box {
     background-color: #f8f9fa;
@@ -521,6 +531,37 @@ button:hover {
     color: var(--success-color);
 }
 
+/* VSCode integration styling */
+.vscode-integration {
+    background-color: #1e1e1e;
+    border-radius: 4px;
+    padding: 15px;
+    margin-bottom: 20px;
+    color: #ffffff;
+}
+
+.vscode-integration h2 {
+    color: #75beff;
+    margin-top: 0;
+}
+
+.vscode-link {
+    display: inline-block;
+    background-color: #0078d7;
+    color: white;
+    padding: 8px 16px;
+    margin: 10px 10px 10px 0;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+.vscode-link:hover {
+    background-color: #005a9e;
+    text-decoration: none;
+}
+
 /* Responsive adjustments */
 @media (max-width: 768px) {
     .button-group {
@@ -531,4 +572,59 @@ button:hover {
     button {
         margin-bottom: 0.5rem;
     }
+}
+
+/* Settings modal and table */
+.settings-btn {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 1.5rem;
+  cursor: pointer;
+  z-index: 1001;
+}
+.modal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  z-index: 1002;
+  left: 0; top: 0; width: 100vw; height: 100vh;
+  background: rgba(0,0,0,0.3);
+}
+.modal.hidden { display: none; }
+.modal-content {
+  background: #fff;
+  padding: 2rem;
+  border-radius: 8px;
+  min-width: 350px;
+  max-width: 90vw;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.2);
+  position: relative;
+}
+.close {
+  position: absolute;
+  top: 0.5rem;
+  right: 1rem;
+  font-size: 2rem;
+  cursor: pointer;
+}
+#llm-config-form table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+}
+#llm-config-form th, #llm-config-form td {
+  border: 1px solid #ddd;
+  padding: 0.5rem;
+  text-align: left;
+}
+#llm-config-form input[type="text"] {
+  width: 90%;
+  padding: 0.25rem;
 }
