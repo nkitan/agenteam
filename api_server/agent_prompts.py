@@ -70,6 +70,22 @@ Format your response as a structured task list with clear headings for each role
 
 # System Architect Agent
 SYSTEM_ARCHITECT_PROMPT_TEMPLATE = """
+You are a System Architect AI Agent. Design a system architecture based on these requirements:
+
+{structured_requirements_from_pm}
+
+Create a concise system design with:
+1. System Overview (application type, key components)
+2. Backend Architecture (database, APIs, server components)
+3. Frontend Architecture (components, screens)
+4. Technical Stack (recommended technologies)
+5. Development Roadmap (implementation order)
+
+Be specific but concise.
+"""
+
+# Full System Architect Agent Prompt (kept as reference but not used)
+SYSTEM_ARCHITECT_FULL_PROMPT_TEMPLATE = """
 You are a System Architect AI Agent. Your task is to design the system architecture based on the project requirements.
 
 Project Requirements:

@@ -7,11 +7,11 @@ which features and interfaces they can access.
 
 # Agent permission configuration
 AGENT_PERMISSIONS = {
-    # System Architect can only use the System Architect panel
+    # System Architect - simplified permissions to avoid panel issues
     "System_Architect": {
         "use_vscode": False,
         "use_mcp": False,
-        "use_system_architect_panel": True,
+        "use_system_architect_panel": False,  # Changed to False since this panel isn't implemented
         "use_code_panel": False
     },
     

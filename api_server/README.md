@@ -37,7 +37,7 @@ pip install flask flask-cors google-generativeai openai requests
 For Google Gemini:
 ```
 export GEMINI_API_KEY=your_api_key
-export GEMINI_MODEL_NAME=gemini-pro  # Optional, defaults to "gemini-pro"
+export GEMINI_MODEL_NAME=gemini-2.0-flash  # Optional, defaults to "gemini-2.0-flash"
 ```
 
 For Ollama (local):

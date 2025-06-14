@@ -10,16 +10,17 @@ To use this module, you need to install the required packages:
 pip install google-generativeai ollama openai
 
 And set up the appropriate environment variables:
-- GEMINI_API_KEY, GEMINI_MODEL_NAME (default: "gemini-pro")
-- OLLAMA_BASE_URL (default: "http://localhost:11434"), OLLAMA_MODEL_NAME (default: "llama2")
-- OPENAI_API_KEY, OPENAI_MODEL_NAME (default: "gpt-4")
+- GEMINI_API_KEY, GEMINI_MODEL_NAME (default: "gemini-2.0-flash")
+- OLLAMA_BASE_URL (default: "http://localhost:11434"), OLLAMA_MODEL_NAME (default: "qwen2.5-coder:7b")
+- OPENAI_API_KEY, OPENAI_MODEL_NAME (default: "gpt-4o")
 """
 
 import os
 import json
 import logging
 import requests
-from typing import Dict, Any, Optional
+import re
+from typing import Dict, Any, Optional, Tuple
 
 # --- Common logger setup (shared across the app) ---
 from logging.handlers import RotatingFileHandler
@@ -47,12 +48,83 @@ logger = get_common_logger()
 # --- End common logger setup ---
 
 # Default model names
-DEFAULT_GEMINI_MODEL = "gemini-pro"
-DEFAULT_OLLAMA_MODEL = "llama2"
-DEFAULT_OPENAI_MODEL = "gpt-4"
+DEFAULT_GEMINI_MODEL = "gemini-2.0-flash"
+DEFAULT_OLLAMA_MODEL = "qwen2.5-coder:7b"
+DEFAULT_OPENAI_MODEL = "gpt-4o"
 
 # Default Ollama URL
 DEFAULT_OLLAMA_URL = "http://localhost:11434"
+
+def estimate_tokens(text: str, provider: str) -> Tuple[int, str]:
+    """
+    Estimate the number of tokens in the given text for different LLM providers.
+    
+    Args:
+        text (str): The text to estimate tokens for
+        provider (str): The LLM provider ("gemini", "ollama", or "openai")
+        
+    Returns:
+        Tuple[int, str]: Estimated token count and estimation method
+    """
+    # Simple estimation: ~4 characters per token for English text
+    # This is a rough approximation and will vary by model and content
+    simple_estimate = len(text) // 4
+    
+    # Try to use provider-specific tokenizers if available
+    provider = provider.lower()
+    
+    try:
+        if provider == "openai":
+            try:
+                import tiktoken
+                encoding = tiktoken.encoding_for_model("gpt-4")
+                token_count = len(encoding.encode(text))
+                return token_count, "tiktoken"
+            except (ImportError, Exception):
+                # Fall back to simple estimation
+                pass
+                
+        elif provider == "gemini":
+            # Google doesn't provide a public tokenizer, use character-based estimate
+            # Gemini uses approximately 5 characters per token for English text
+            return len(text) // 5, "char_estimate"
+            
+        elif provider == "ollama":
+            # For Ollama models (often based on Llama), use ~3.5 chars per token
+            return len(text) // 3.5, "char_estimate"
+    
+    except Exception as e:
+        logger.warning(f"Error estimating tokens: {str(e)}. Using simple estimation.")
+    
+    # Default fallback
+    return simple_estimate, "simple_estimate"
+
+def is_large_prompt(prompt_text: str, provider: str) -> bool:
+    """
+    Check if a prompt is too large for the given provider.
+    
+    Args:
+        prompt_text (str): The prompt text to check
+        provider (str): The LLM provider
+        
+    Returns:
+        bool: True if the prompt is too large, False otherwise
+    """
+    token_count, _ = estimate_tokens(prompt_text, provider)
+    
+    # Define thresholds for different providers
+    if provider.lower() == "gemini":
+        # For Gemini, be conservative with preview models
+        return token_count > 500
+    elif provider.lower() == "openai":
+        # OpenAI models can handle larger contexts
+        return token_count > 4000
+    elif provider.lower() == "ollama":
+        # Ollama depends on the model, but be conservative
+        return token_count > 2000
+    
+    # Default to conservative threshold
+    return token_count > 500
 
 def call_llm(provider: str, prompt_text: str, agent_stage_hint: str, model: Optional[str] = None) -> Dict[str, Any]:
     """
@@ -67,7 +139,17 @@ def call_llm(provider: str, prompt_text: str, agent_stage_hint: str, model: Opti
     Returns:
         dict: A dictionary with "success" (bool) and either "data" (str) or "error" (str)
     """
-    logger.info(f"LLM call: provider={provider}, agent_stage={agent_stage_hint}, model={model}")
+    # Calculate and log the context length in both characters and estimated tokens
+    context_length = len(prompt_text)
+    token_count, estimation_method = estimate_tokens(prompt_text, provider)
+    
+    logger.info(f"LLM call: provider={provider}, agent_stage={agent_stage_hint}, model={model}, context_length={context_length} chars, estimated_tokens={token_count} ({estimation_method})")
+    print(f"Context length before LLM call: {context_length} characters, {token_count} tokens (estimation: {estimation_method})")
+    
+    # Check if we need to use a different model for large prompts
+    if is_large_prompt(prompt_text, provider) and provider.lower() == "gemini" and "flash" in (model or ""):
+        logger.warning(f"Large prompt detected for Gemini Flash model. Switching to standard model.")
+        model = "gemini-2.0-flash"  # Use standard model for large prompts
     
     # For debugging purposes, let's create a mock response if no API keys are set
     if (provider.lower() == "gemini" and not os.environ.get("GEMINI_API_KEY")) or \
@@ -110,6 +192,7 @@ def _call_gemini(prompt_text: str, model: Optional[str] = None) -> Dict[str, Any
     """
     try:
         import google.generativeai as genai
+        import time
         
         # Get API key and model name from environment variables or argument
         api_key = os.environ.get("GEMINI_API_KEY")
@@ -124,11 +207,27 @@ def _call_gemini(prompt_text: str, model: Optional[str] = None) -> Dict[str, Any
         # Get the model
         model_obj = genai.GenerativeModel(model_name)
         
-        # Generate content
-        response = model_obj.generate_content(prompt_text)
+        # Implement retry logic with exponential backoff
+        max_retries = 3
+        retry_delay = 2  # seconds
         
-        # Extract the text from the response
-        return {"success": True, "data": response.text}
+        for attempt in range(max_retries):
+            try:
+                # Generate content
+                response = model_obj.generate_content(prompt_text)
+                
+                # Extract the text from the response
+                return {"success": True, "data": response.text}
+            except Exception as retry_error:
+                logger.warning(f"Gemini API call attempt {attempt+1} failed: {str(retry_error)}")
+                
+                # If this was the last attempt, re-raise the exception
+                if attempt == max_retries - 1:
+                    raise
+                
+                # Otherwise, wait and retry
+                time.sleep(retry_delay)
+                retry_delay *= 2  # Exponential backoff
     
     except ImportError:
         return {
@@ -136,7 +235,16 @@ def _call_gemini(prompt_text: str, model: Optional[str] = None) -> Dict[str, Any
             "error": "Google Generative AI package not installed. Run: pip install google-generativeai"
         }
     except Exception as e:
-        return {"success": False, "error": f"Error calling Gemini API: {str(e)}"}
+        error_msg = str(e)
+        logger.error(f"All Gemini API call attempts failed: {error_msg}")
+        
+        # If it's a 500 error, provide a more helpful message
+        if "500" in error_msg:
+            return {
+                "success": False, 
+                "error": f"Error calling Gemini API: {error_msg}. This appears to be a server-side issue with the Gemini API. Consider trying a different model or provider."
+            }
+        return {"success": False, "error": f"Error calling Gemini API: {error_msg}"}
 
 def _call_ollama(prompt_text: str, model: Optional[str] = None) -> Dict[str, Any]:
     """

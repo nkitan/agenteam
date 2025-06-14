@@ -128,3 +128,208 @@
 2025-05-17 15:30:05,877 - agenteam - INFO - Starting server on 0.0.0.0:5000
 2025-05-17 15:30:05,877 - agenteam - INFO - VSCode URL: http://localhost:8080
 2025-05-17 15:30:05,877 - agenteam - INFO - Access VSCode directly at: http://localhost:5000/vscode
+2025-05-19 16:26:09,842 - agenteam - INFO - Using local in-memory shared memory.
+2025-05-19 16:26:09,853 - agenteam - INFO - Using LLM provider: gemini
+2025-05-19 16:26:09,853 - agenteam - INFO - Using project root: generated_project
+2025-05-19 16:26:09,853 - agenteam - INFO - VSCode integration: enabled (value: true)
+2025-05-19 16:26:11,018 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-19 16:26:11,018 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-19 16:26:11,018 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-19 16:26:11,028 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-19 16:26:11,028 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-19 16:26:11,028 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-19 16:26:11,028 - agenteam - INFO - Starting server on 0.0.0.0:5000
+2025-05-19 16:26:11,028 - agenteam - INFO - VSCode URL: http://localhost:8080
+2025-05-19 16:26:11,028 - agenteam - INFO - Access VSCode directly at: http://localhost:5000/vscode
+2025-05-19 16:26:11,162 - agenteam - INFO - Using local in-memory shared memory.
+2025-05-19 16:26:11,166 - agenteam - INFO - Using LLM provider: gemini
+2025-05-19 16:26:11,166 - agenteam - INFO - Using project root: generated_project
+2025-05-19 16:26:11,166 - agenteam - INFO - VSCode integration: enabled (value: true)
+2025-05-19 16:26:11,174 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-19 16:26:11,174 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-19 16:26:11,174 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-19 16:26:11,184 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-19 16:26:11,184 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-19 16:26:11,184 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-19 16:26:11,185 - agenteam - INFO - Starting server on 0.0.0.0:5000
+2025-05-19 16:26:11,185 - agenteam - INFO - VSCode URL: http://localhost:8080
+2025-05-19 16:26:11,185 - agenteam - INFO - Access VSCode directly at: http://localhost:5000/vscode
+2025-05-19 16:28:10,441 - agenteam - INFO - Extracted project name using pattern 2: advanced log parser in rust with a native GUI
+2025-05-19 16:28:10,441 - agenteam - INFO - Final project name: advanced log parser in rust with native GUI
+2025-05-19 16:28:13,579 - agenteam - INFO - Code Generator updated project root to: /home/nkitan/agenteam/projects/advanced_log_parser_in_rust_with_native_gui
+2025-05-19 16:28:13,580 - agenteam - INFO - Created task 28a0d25c for Project_Manager: Generate clarifying questions
+2025-05-19 16:28:13,580 - agenteam - INFO - Agent Project_Manager permissions: {'use_vscode': False, 'use_mcp': False, 'use_system_architect_panel': False, 'use_code_panel': False}
+2025-05-19 16:28:13,580 - agenteam - INFO - Generating PM questions for task 28a0d25c
+2025-05-19 16:28:13,580 - agenteam - INFO - LLM call: provider=gemini, agent_stage=pm_stage_1, model=gemini-2.5-flash-preview-04-17
+2025-05-19 16:28:17,665 - agenteam - INFO - LLM call successful for pm_stage_1
+2025-05-19 16:28:17,665 - agenteam - DEBUG - Response: 1. Is this intended primarily as a desktop application?
+2. What is the core goal or primary use case...
+2025-05-19 16:28:17,665 - agenteam - INFO - Task 28a0d25c output: 1. Is this intended primarily as a desktop application?
+2. What is the core goal or primary use case...
+2025-05-19 16:28:17,665 - agenteam - INFO - Task 28a0d25c completed
+2025-05-19 16:29:18,790 - agenteam - INFO - Created task affec25a for Project_Manager: Generate structured requirements
+2025-05-19 16:29:18,790 - agenteam - INFO - Agent Project_Manager permissions: {'use_vscode': False, 'use_mcp': False, 'use_system_architect_panel': False, 'use_code_panel': False}
+2025-05-19 16:29:18,790 - agenteam - INFO - Generating PM structured requirements for task affec25a
+2025-05-19 16:29:18,790 - agenteam - INFO - LLM call: provider=gemini, agent_stage=pm_stage_2, model=gemini-2.5-flash-preview-04-17
+2025-05-19 16:29:28,763 - agenteam - INFO - LLM call successful for pm_stage_2
+2025-05-19 16:29:28,763 - agenteam - DEBUG - Response: Here is the structured requirements document based on your input:
+
+**1. Project Overview**
+Build an ...
+2025-05-19 16:29:28,763 - agenteam - INFO - Task affec25a output: Here is the structured requirements document based on your input:
+
+**1. Project Overview**
+Build an ...
+2025-05-19 16:29:28,763 - agenteam - INFO - Task affec25a completed
+2025-05-19 16:29:28,764 - agenteam - INFO - Created task 4795a86f for System_Architect: Generate system design and dependencies
+2025-05-19 16:29:28,764 - agenteam - INFO - Agent System_Architect permissions: {'use_vscode': False, 'use_mcp': False, 'use_system_architect_panel': True, 'use_code_panel': False}
+2025-05-19 16:29:28,764 - agenteam - INFO - Generating System Architect design for task 4795a86f
+2025-05-19 16:29:28,764 - agenteam - INFO - LLM call: provider=gemini, agent_stage=system_architect, model=gemini-2.5-flash-preview-04-17
+2025-05-19 16:30:28,123 - agenteam - ERROR - LLM call failed for system_architect: Error calling Gemini API: 500 An internal error has occurred. Please retry or report in https://developers.generativeai.google/guide/troubleshooting
+2025-05-19 16:30:28,123 - agenteam - ERROR - Error calling LLM for task 4795a86f: Error calling Gemini API: 500 An internal error has occurred. Please retry or report in https://developers.generativeai.google/guide/troubleshooting
+2025-05-19 16:30:28,123 - agenteam - ERROR - Architect task failed: Error calling LLM: Error calling Gemini API: 500 An internal error has occurred. Please retry or report in https://developers.generativeai.google/guide/troubleshooting
+2025-05-19 16:39:09,409 - agenteam - INFO - Using local in-memory shared memory.
+2025-05-19 16:39:09,417 - agenteam - INFO - Using LLM provider: gemini
+2025-05-19 16:39:09,417 - agenteam - INFO - Using project root: generated_project
+2025-05-19 16:39:09,417 - agenteam - INFO - VSCode integration: enabled (value: true)
+2025-05-19 16:39:10,568 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-19 16:39:10,568 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-19 16:39:10,569 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-19 16:39:10,579 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-19 16:39:10,579 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-19 16:39:10,579 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-19 16:39:10,579 - agenteam - INFO - Starting server on 0.0.0.0:5000
+2025-05-19 16:39:10,579 - agenteam - INFO - VSCode URL: http://localhost:8080
+2025-05-19 16:39:10,579 - agenteam - INFO - Access VSCode directly at: http://localhost:5000/vscode
+2025-05-19 16:39:10,710 - agenteam - INFO - Using local in-memory shared memory.
+2025-05-19 16:39:10,713 - agenteam - INFO - Using LLM provider: gemini
+2025-05-19 16:39:10,713 - agenteam - INFO - Using project root: generated_project
+2025-05-19 16:39:10,713 - agenteam - INFO - VSCode integration: enabled (value: true)
+2025-05-19 16:39:10,719 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-19 16:39:10,719 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-19 16:39:10,719 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-19 16:39:10,728 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-19 16:39:10,728 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-19 16:39:10,728 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-19 16:39:10,728 - agenteam - INFO - Starting server on 0.0.0.0:5000
+2025-05-19 16:39:10,728 - agenteam - INFO - VSCode URL: http://localhost:8080
+2025-05-19 16:39:10,728 - agenteam - INFO - Access VSCode directly at: http://localhost:5000/vscode
+2025-05-19 16:39:31,763 - agenteam - INFO - Extracted project name using pattern 2: advanced log parser in rust with a native GUI
+2025-05-19 16:39:31,763 - agenteam - INFO - Final project name: advanced log parser in rust with native GUI
+2025-05-19 16:39:34,895 - agenteam - INFO - Code Generator updated project root to: /home/nkitan/agenteam/projects/advanced_log_parser_in_rust_with_native_gui
+2025-05-19 16:39:34,895 - agenteam - INFO - Created task ea16daa0 for Project_Manager: Generate clarifying questions
+2025-05-19 16:39:34,895 - agenteam - INFO - Agent Project_Manager permissions: {'use_vscode': False, 'use_mcp': False, 'use_system_architect_panel': False, 'use_code_panel': False}
+2025-05-19 16:39:34,895 - agenteam - INFO - Generating PM questions for task ea16daa0
+2025-05-19 16:39:34,895 - agenteam - INFO - LLM call: provider=gemini, agent_stage=pm_stage_1, model=gemini-2.5-flash-preview-04-17, context_length=523 chars, estimated_tokens=104 (char_estimate)
+2025-05-19 16:39:38,825 - agenteam - INFO - LLM call successful for pm_stage_1
+2025-05-19 16:39:38,825 - agenteam - DEBUG - Response: 1. What type of native GUI application are you planning to build (e.g., desktop application for Wind...
+2025-05-19 16:39:38,825 - agenteam - INFO - Task ea16daa0 output: 1. What type of native GUI application are you planning to build (e.g., desktop application for Wind...
+2025-05-19 16:39:38,825 - agenteam - INFO - Task ea16daa0 completed
+2025-05-19 16:39:52,467 - agenteam - INFO - Created task 7dcd8498 for Project_Manager: Generate structured requirements
+2025-05-19 16:39:52,468 - agenteam - INFO - Agent Project_Manager permissions: {'use_vscode': False, 'use_mcp': False, 'use_system_architect_panel': False, 'use_code_panel': False}
+2025-05-19 16:39:52,468 - agenteam - INFO - Generating PM structured requirements for task 7dcd8498
+2025-05-19 16:39:52,468 - agenteam - INFO - LLM call: provider=gemini, agent_stage=pm_stage_2, model=gemini-2.5-flash-preview-04-17, context_length=959 chars, estimated_tokens=191 (char_estimate)
+2025-05-19 16:40:00,379 - agenteam - INFO - LLM call successful for pm_stage_2
+2025-05-19 16:40:00,379 - agenteam - DEBUG - Response: Here is a structured requirements document for the Advanced Rust Log Parser project:
+
+## Project Req...
+2025-05-19 16:40:00,379 - agenteam - INFO - Task 7dcd8498 output: Here is a structured requirements document for the Advanced Rust Log Parser project:
+
+## Project Req...
+2025-05-19 16:40:00,379 - agenteam - INFO - Task 7dcd8498 completed
+2025-05-19 16:40:00,379 - agenteam - INFO - Created task 2b6a9402 for System_Architect: Generate system design and dependencies
+2025-05-19 16:40:00,379 - agenteam - INFO - Agent System_Architect permissions: {'use_vscode': False, 'use_mcp': False, 'use_system_architect_panel': True, 'use_code_panel': False}
+2025-05-19 16:40:00,379 - agenteam - INFO - Generating System Architect design for task 2b6a9402
+2025-05-19 16:40:00,380 - agenteam - INFO - LLM call: provider=gemini, agent_stage=system_architect, model=gemini-2.5-flash-preview-04-17, context_length=3568 chars, estimated_tokens=713 (char_estimate)
+2025-05-19 16:40:59,676 - agenteam - ERROR - LLM call failed for system_architect: Error calling Gemini API: 500 An internal error has occurred. Please retry or report in https://developers.generativeai.google/guide/troubleshooting
+2025-05-19 16:40:59,676 - agenteam - ERROR - Error calling LLM for task 2b6a9402: Error calling Gemini API: 500 An internal error has occurred. Please retry or report in https://developers.generativeai.google/guide/troubleshooting
+2025-05-19 16:40:59,676 - agenteam - ERROR - Architect task failed: Error calling LLM: Error calling Gemini API: 500 An internal error has occurred. Please retry or report in https://developers.generativeai.google/guide/troubleshooting
+2025-05-19 16:58:54,666 - agenteam - INFO - Using local in-memory shared memory.
+2025-05-19 16:58:54,674 - agenteam - INFO - Saved AGENT_LLM_CONFIG to file.
+2025-05-19 16:58:54,675 - agenteam - INFO - Using LLM provider: gemini
+2025-05-19 16:58:54,675 - agenteam - INFO - Using project root: generated_project
+2025-05-19 16:58:54,675 - agenteam - INFO - VSCode integration: enabled (value: true)
+2025-05-19 16:58:55,828 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-19 16:58:55,828 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-19 16:58:55,828 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-19 16:58:55,839 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-19 16:58:55,839 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-19 16:58:55,839 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-19 16:58:55,839 - agenteam - INFO - Starting server on 0.0.0.0:5000
+2025-05-19 16:58:55,839 - agenteam - INFO - VSCode URL: http://localhost:8080
+2025-05-19 16:58:55,839 - agenteam - INFO - Access VSCode directly at: http://localhost:5000/vscode
+2025-05-19 16:58:55,966 - agenteam - INFO - Using local in-memory shared memory.
+2025-05-19 16:58:55,969 - agenteam - INFO - Loaded AGENT_LLM_CONFIG from file.
+2025-05-19 16:58:55,969 - agenteam - INFO - Saved AGENT_LLM_CONFIG to file.
+2025-05-19 16:58:55,970 - agenteam - INFO - Using LLM provider: gemini
+2025-05-19 16:58:55,970 - agenteam - INFO - Using project root: generated_project
+2025-05-19 16:58:55,970 - agenteam - INFO - VSCode integration: enabled (value: true)
+2025-05-19 16:58:55,978 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-19 16:58:55,978 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-19 16:58:55,978 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-19 16:58:55,988 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-19 16:58:55,988 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-19 16:58:55,988 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-19 16:58:55,988 - agenteam - INFO - Starting server on 0.0.0.0:5000
+2025-05-19 16:58:55,988 - agenteam - INFO - VSCode URL: http://localhost:8080
+2025-05-19 16:58:55,988 - agenteam - INFO - Access VSCode directly at: http://localhost:5000/vscode
+2025-05-19 17:00:23,263 - agenteam - INFO - Using local in-memory shared memory.
+2025-05-19 17:00:23,266 - agenteam - INFO - Loaded AGENT_LLM_CONFIG from file.
+2025-05-19 17:00:23,266 - agenteam - INFO - Saved AGENT_LLM_CONFIG to file.
+2025-05-19 17:00:23,267 - agenteam - INFO - Using LLM provider: gemini
+2025-05-19 17:00:23,267 - agenteam - INFO - Using project root: generated_project
+2025-05-19 17:00:23,267 - agenteam - INFO - VSCode integration: enabled (value: true)
+2025-05-19 17:00:23,274 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-19 17:00:23,274 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-19 17:00:23,274 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-19 17:00:23,285 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-19 17:00:23,285 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-19 17:00:23,285 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-19 17:00:23,285 - agenteam - INFO - Starting server on 0.0.0.0:5000
+2025-05-19 17:00:23,285 - agenteam - INFO - VSCode URL: http://localhost:8080
+2025-05-19 17:00:23,285 - agenteam - INFO - Access VSCode directly at: http://localhost:5000/vscode
+2025-05-19 17:00:26,430 - agenteam - INFO - Using local in-memory shared memory.
+2025-05-19 17:00:26,432 - agenteam - INFO - Loaded AGENT_LLM_CONFIG from file.
+2025-05-19 17:00:26,432 - agenteam - INFO - Saved AGENT_LLM_CONFIG to file.
+2025-05-19 17:00:26,433 - agenteam - INFO - Using LLM provider: gemini
+2025-05-19 17:00:26,434 - agenteam - INFO - Using project root: generated_project
+2025-05-19 17:00:26,434 - agenteam - INFO - VSCode integration: enabled (value: true)
+2025-05-19 17:00:26,440 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-19 17:00:26,441 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-19 17:00:26,441 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-19 17:00:26,450 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-19 17:00:26,450 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-19 17:00:26,450 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-19 17:00:26,450 - agenteam - INFO - Starting server on 0.0.0.0:5000
+2025-05-19 17:00:26,450 - agenteam - INFO - VSCode URL: http://localhost:8080
+2025-05-19 17:00:26,451 - agenteam - INFO - Access VSCode directly at: http://localhost:5000/vscode
+2025-05-19 17:00:36,603 - agenteam - INFO - Using local in-memory shared memory.
+2025-05-19 17:00:36,605 - agenteam - INFO - Loaded AGENT_LLM_CONFIG from file.
+2025-05-19 17:00:36,605 - agenteam - INFO - Saved AGENT_LLM_CONFIG to file.
+2025-05-19 17:00:36,606 - agenteam - INFO - Using LLM provider: gemini
+2025-05-19 17:00:36,606 - agenteam - INFO - Using project root: generated_project
+2025-05-19 17:00:36,606 - agenteam - INFO - VSCode integration: enabled (value: true)
+2025-05-19 17:00:36,613 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-19 17:00:36,613 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-19 17:00:36,613 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-19 17:00:36,621 - agenteam - INFO - Using VSCode integration with URL: http://localhost:8080
+2025-05-19 17:00:36,621 - agenteam - INFO - Code Generator initialized with LLM provider: gemini and project root: /home/nkitan/agenteam/projects/generated_project
+2025-05-19 17:00:36,621 - agenteam - INFO - Orchestrator initialized with LLM provider: gemini
+2025-05-19 17:00:36,621 - agenteam - INFO - Starting server on 0.0.0.0:5000
+2025-05-19 17:00:36,621 - agenteam - INFO - VSCode URL: http://localhost:8080
+2025-05-19 17:00:36,621 - agenteam - INFO - Access VSCode directly at: http://localhost:5000/vscode
+2025-05-19 17:05:51,340 - agenteam - INFO - Extracted project name using pattern 2: advanced log parser in rust with a native GUI
+2025-05-19 17:05:51,341 - agenteam - INFO - Final project name: advanced log parser in rust with native GUI
+2025-05-19 17:05:54,505 - agenteam - INFO - Code Generator updated project root to: /home/nkitan/agenteam/projects/advanced_log_parser_in_rust_with_native_gui
+2025-05-19 17:05:54,505 - agenteam - INFO - Created task f8696211 for Project_Manager: Generate clarifying questions
+2025-05-19 17:05:54,505 - agenteam - INFO - Agent Project_Manager permissions: {'use_vscode': False, 'use_mcp': False, 'use_system_architect_panel': False, 'use_code_panel': False}
+2025-05-19 17:05:54,505 - agenteam - INFO - Generating PM questions for task f8696211
+2025-05-19 17:05:54,505 - agenteam - INFO - LLM call: provider=gemini, agent_stage=pm_stage_1, model=gemini-2.0-flash, context_length=523 chars, estimated_tokens=104 (char_estimate)
+2025-05-19 17:05:55,543 - agenteam - WARNING - Gemini API call attempt 1 failed: 404 models/gemini-2.0-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+2025-05-19 17:05:57,839 - agenteam - WARNING - Gemini API call attempt 2 failed: 404 models/gemini-2.0-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+2025-05-19 17:06:02,133 - agenteam - WARNING - Gemini API call attempt 3 failed: 404 models/gemini-2.0-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+2025-05-19 17:06:02,133 - agenteam - ERROR - All Gemini API call attempts failed: 404 models/gemini-2.0-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+2025-05-19 17:06:02,133 - agenteam - ERROR - LLM call failed for pm_stage_1: Error calling Gemini API: 404 models/gemini-2.0-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+2025-05-19 17:06:02,133 - agenteam - ERROR - Error calling LLM for task f8696211: Error calling Gemini API: 404 models/gemini-2.0-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+2025-05-19 17:06:02,133 - agenteam - ERROR - Task details: agent=Project_Manager, provider=gemini, model=gemini-2.0-flash
+2025-05-19 17:06:02,133 - agenteam - ERROR - PM task failed: Error calling LLM: Error calling Gemini API: 404 models/gemini-2.0-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.

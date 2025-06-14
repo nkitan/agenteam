@@ -10,6 +10,7 @@ Note: This is version 3 of the orchestrator with enhanced IDE integration.
 
 import uuid
 import logging
+import time
 from typing import Dict, List, Any, Tuple, Optional, Union
 import json
 import os
@@ -23,7 +24,7 @@ from api_server.agent_prompts import (
     UI_UX_DESIGNER_PROMPT_TEMPLATE,
     FRONTEND_DEVELOPER_PROMPT_TEMPLATE
 )
-from api_server.llm_service import call_llm
+from api_server.llm_service import call_llm, estimate_tokens
 from api_server.shared_memory import memory
 from api_server.ide_integration import IDEIntegration
 from api_server.vscode_integration import VSCodeIntegration
@@ -72,11 +73,11 @@ TASK_STATUS_NEEDS_UI_UX_INPUT = "needs_ui_ux_input"
 
 # Map agent roles to LLM providers and models (can be set via env or hardcoded)
 AGENT_LLM_CONFIG = {
-    "System_Architect": {"provider": "gemini", "model": "gemini-2.5-flash-preview-04-17"},
+    "System_Architect": {"provider": "gemini", "model": "gemini-2.0-flash"},  # Changed to more stable model
     "Backend_Developer": {"provider": "ollama", "model": "llama2"},
     "Frontend_Developer": {"provider": "openai", "model": "gpt-4"},
-    "UI_UX_Designer": {"provider": "gemini", "model": "gemini-2.5-flash-preview-04-17"},
-    "Project_Manager": {"provider": "gemini", "model": "gemini-2.5-flash-preview-04-17"},
+    "UI_UX_Designer": {"provider": "gemini", "model": "gemini-2.0-flash"},  # Changed to more stable model
+    "Project_Manager": {"provider": "gemini", "model": "gemini-2.0-flash"},  # Changed to more stable model
 }
 
 AGENT_LLM_CONFIG_PATH = os.path.join(os.path.dirname(__file__), 'agent_llm_config.json')
@@ -104,8 +105,11 @@ def save_agent_llm_config():
 # Load config at module import
 load_agent_llm_config()
 
+# Save the updated config
+save_agent_llm_config()
+
 def get_llm_config_for_agent(agent_name: str):
-    return AGENT_LLM_CONFIG.get(agent_name, {"provider": "gemini", "model": "gemini-2.5-flash-preview-04-17"})
+    return AGENT_LLM_CONFIG.get(agent_name, {"provider": "gemini", "model": "gemini-2.0-flash"})
 
 class Orchestrator:
     """
@@ -284,6 +288,17 @@ class Orchestrator:
         # Mark the task as processing
         task["status"] = TASK_STATUS_PROCESSING
         
+        # Special handling for System Architect to avoid permission issues
+        if task["agent"] == "System_Architect":
+            logger.info("Processing System Architect task with special handling")
+            # Ensure System Architect doesn't try to use any special panels or features
+            task["permissions"] = {
+                "use_vscode": False,
+                "use_mcp": False,
+                "use_system_architect_panel": False,
+                "use_code_panel": False
+            }
+        
         # Prepare input data from shared memory
         input_data = {}
         for key in task["input_data_keys"]:
@@ -302,10 +317,21 @@ class Orchestrator:
         
         # Apply agent permissions
         agent_name = task["agent"]
-        # Store agent permissions in the task for reference
-        task["permissions"] = get_agent_permissions(agent_name)
-        # Log permissions for debugging
-        logger.info(f"Agent {agent_name} permissions: {task['permissions']}")
+        try:
+            # Store agent permissions in the task for reference
+            task["permissions"] = get_agent_permissions(agent_name)
+            # Log permissions for debugging
+            logger.info(f"Agent {agent_name} permissions: {task['permissions']}")
+        except Exception as e:
+            # Handle permission errors gracefully
+            logger.error(f"Error applying permissions for {agent_name}: {str(e)}")
+            # Set default permissions to avoid issues
+            task["permissions"] = {
+                "use_vscode": False,
+                "use_mcp": False,
+                "use_system_architect_panel": False,
+                "use_code_panel": False
+            }
         
         # Get LLM config for the agent
         llm_config = get_llm_config_for_agent(agent_name)
@@ -351,12 +377,50 @@ class Orchestrator:
                 
         elif task["agent"] == "System_Architect":
             # System Architect: Generate design and dependencies
+            requirements = input_data.get("pm_structured_requirements", "")
+            
+            # Log the requirements for debugging
+            logger.debug(f"System Architect input requirements: {requirements[:100]}...")
+            
+            # Ensure System Architect doesn't try to use any special panels or features
+            # that might not be implemented
+            task["permissions"] = {
+                "use_vscode": False,
+                "use_mcp": False,
+                "use_system_architect_panel": False,
+                "use_code_panel": False
+            }
+            logger.info(f"Reset System Architect permissions to avoid panel issues: {task['permissions']}")
+            
+            # Use the simplified prompt template
             populated_prompt = SYSTEM_ARCHITECT_PROMPT_TEMPLATE.format(
-                structured_requirements_from_pm=input_data.get("pm_structured_requirements", "")
+                structured_requirements_from_pm=requirements
             )
             
+            # Log detailed information about the prompt
+            prompt_length = len(populated_prompt)
+            token_estimate, _ = estimate_tokens(populated_prompt, llm_provider)
+            logger.info(f"System Architect prompt: {prompt_length} chars, ~{token_estimate} tokens")
             logger.info(f"Generating System Architect design for task {task['id']}")
+            
+            # Try with the configured model first
             llm_response = call_llm(llm_provider, populated_prompt, "system_architect", model=llm_model)
+            
+            # If the primary model fails, try fallback options
+            if not llm_response.get("success", False):
+                logger.warning(f"Primary model {llm_model} failed for System Architect. Trying fallback options.")
+                
+                # Try with a different Gemini model if the current one is Gemini
+                if llm_provider.lower() == "gemini":
+                    fallback_model = "gemini-2.0-flash"
+                    logger.info(f"Trying fallback Gemini model: {fallback_model}")
+                    llm_response = call_llm(llm_provider, populated_prompt, "system_architect", model=fallback_model)
+                
+                # If still failing, try Ollama as a last resort
+                if not llm_response.get("success", False) and "ollama" in AGENT_LLM_CONFIG:
+                    logger.info("Trying Ollama as fallback provider")
+                    ollama_config = AGENT_LLM_CONFIG.get("Backend_Developer", {})
+                    llm_response = call_llm("ollama", populated_prompt, "system_architect", model=ollama_config.get("model", "llama2"))
             
         elif task["agent"] == "Backend_Developer":
             # Backend Developer: Generate code
@@ -450,8 +514,33 @@ class Orchestrator:
         # Check if the LLM call was successful
         if not llm_response.get("success", False):
             error_message = llm_response.get('error', 'Unknown error')
+            
+            # Enhanced error logging with more context
             logger.error(f"Error calling LLM for task {task['id']}: {error_message}")
+            logger.error(f"Task details: agent={task['agent']}, provider={llm_provider}, model={llm_model}")
+            
+            # For System Architect errors, log additional diagnostic information
+            if task["agent"] == "System_Architect":
+                logger.error(f"System Architect task failed. Context length: {len(populated_prompt)} characters")
+                logger.error(f"This might be a temporary API issue or a problem with the specific model: {llm_model}")
+                
+                # Store error details in shared memory for frontend display
+                memory.set_data("system_architect_error", {
+                    "message": error_message,
+                    "provider": llm_provider,
+                    "model": llm_model,
+                    "timestamp": time.time(),
+                    "task_id": task["id"],
+                    "context_length": len(populated_prompt)
+                })
+            
             task["status"] = TASK_STATUS_ERROR
+            task["error_details"] = {
+                "message": error_message,
+                "provider": llm_provider,
+                "model": llm_model,
+                "timestamp": time.time()
+            }
             task["output_content"] = f"Error calling LLM: {error_message}"
             return
         

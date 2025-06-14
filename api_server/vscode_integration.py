@@ -58,8 +58,9 @@ class VSCodeIntegration:
             # If a relative path is provided, use it directly
             self.project_root = os.path.join(self.projects_dir, project_root)
             
-        self.code_server_url = code_server_url or os.environ.get("CODE_SERVER_URL", "http://localhost:8080")
+        self.code_server_url = code_server_url or os.environ.get("CODE_SERVER_URL", "http://localhost:9090")
         self.code_server_password = code_server_password or os.environ.get("CODE_SERVER_PASSWORD", "")
+        self.code_server_port = os.environ.get("CODE_SERVER_PORT", "9090")
         
         # Create the project directory if it doesn't exist
         os.makedirs(self.project_root, exist_ok=True)
@@ -112,7 +113,7 @@ class VSCodeIntegration:
             cmd = [
                 "code-server",
                 "--auth", "password",
-                "--port", "8080",
+                "--port", self.code_server_port,
                 "--bind-addr", "0.0.0.0",
                 self.project_root
             ]
@@ -128,17 +129,19 @@ class VSCodeIntegration:
             )
             
             # Wait for code-server to start
-            for _ in range(30):  # Wait up to 30 seconds
+            logger.info(f"Waiting for code-server to start on port {self.code_server_port}...")
+            for attempt in range(30):  # Wait up to 30 seconds
                 try:
                     response = self.session.get(self.code_server_url, timeout=1)
                     if response.status_code == 200:
-                        logger.info("code-server started successfully")
+                        logger.info(f"code-server started successfully on port {self.code_server_port}")
                         return
-                except requests.exceptions.RequestException:
+                except requests.exceptions.RequestException as e:
+                    logger.debug(f"Attempt {attempt+1}: code-server not ready yet: {str(e)}")
                     time.sleep(1)
             
-            logger.error("Failed to start code-server")
-            raise Exception("Failed to start code-server")
+            logger.error(f"Failed to start code-server on port {self.code_server_port}")
+            raise Exception(f"Failed to start code-server on port {self.code_server_port}")
             
         except subprocess.CalledProcessError:
             logger.error("code-server is not installed")

@@ -147,7 +147,7 @@ You can configure the application using environment variables in the `.env` file
 
 Provider-specific variables:
 - `GEMINI_API_KEY`: Your Google Gemini API key
-- `GEMINI_MODEL_NAME`: Gemini model to use (default: "gemini-pro")
+- `GEMINI_MODEL_NAME`: Gemini model to use (default: "gemini-2.0-flash")
 - `OLLAMA_BASE_URL`: URL for Ollama (default: "http://localhost:11434")
 - `OLLAMA_MODEL_NAME`: Ollama model to use (default: "llama2")
 - `OPENAI_API_KEY`: Your OpenAI API key

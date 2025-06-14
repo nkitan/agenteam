@@ -1,0 +1,22 @@
+{
+  "System_Architect": {
+    "provider": "gemini",
+    "model": "gemini-2.0-flash"
+  },
+  "Backend_Developer": {
+    "provider": "ollama",
+    "model": "qwen2.5-coder:7b"
+  },
+  "Frontend_Developer": {
+    "provider": "ollama",
+    "model": "qwen2.5-coder:7b"
+  },
+  "UI_UX_Designer": {
+    "provider": "gemini",
+    "model": "gemini-2.0-flash"
+  },
+  "Project_Manager": {
+    "provider": "gemini",
+    "model": "gemini-2.0-flash"
+  }
+}

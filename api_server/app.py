@@ -74,7 +74,11 @@ logger.info(f"Using project root: {project_root}")
 # Check if VSCode integration is enabled
 use_vscode_env = os.environ.get("USE_VSCODE", "false")
 use_vscode = use_vscode_env.lower() == "true" or use_vscode_env == "1" or use_vscode_env == "yes"
+code_server_url = os.environ.get("CODE_SERVER_URL", "http://localhost:9090")
+code_server_port = os.environ.get("CODE_SERVER_PORT", "9090")
 logger.info(f"VSCode integration: {'enabled' if use_vscode else 'disabled'} (value: {use_vscode_env})")
+if use_vscode:
+    logger.info(f"Code server URL: {code_server_url}, Port: {code_server_port}")
 
 # Create orchestrator
 orchestrator = Orchestrator(llm_provider=llm_provider, project_root=project_root, use_vscode=use_vscode)
