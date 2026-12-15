@@ -58,14 +58,14 @@ We added new API endpoints to the Flask app:
 1. `code_analyzer.py`: Implements code analysis and linting
 2. `package_manager.py`: Implements package management
 3. `test_generator.py`: Implements test generation and running
-4. `ENHANCEMENTS_SUMMARY.md`: This summary document
+4. `docs/ENHANCEMENTS_SUMMARY.md`: This summary document
 
 ### Modified Files
 
 1. `ide_integration.py`: Enhanced with code analysis, package management, and testing capabilities
 2. `orchestrator_v3.py`: Updated to use the enhanced IDE integration
 3. `app_v3.py`: Added new API endpoints for the enhancements
-4. `README_IDE_INTEGRATION.md`: Updated to document the enhancements
+4. `docs/README_IDE_INTEGRATION.md`: Updated to document the enhancements
 
 ## Usage Examples
 

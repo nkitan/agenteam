@@ -7,9 +7,9 @@ This document provides an overview of the main components and structure of the c
 ## Top-Level Files & Directories
 
 - `README.md` — Main project documentation and getting started guide
-- `README_IDE_INTEGRATION.md` — Details on the enhanced IDE integration
-- `ENHANCEMENTS_SUMMARY.md` — Summary of advanced features and enhancements
-- `VSCODE_INTEGRATION.md` — Documentation for VSCode/code-server integration
+- `docs/README_IDE_INTEGRATION.md` — Details on the enhanced IDE integration
+- `docs/ENHANCEMENTS_SUMMARY.md` — Summary of advanced features and enhancements
+- `docs/VSCODE_INTEGRATION.md` — Documentation for VSCode/code-server integration
 - `run.sh` — Shell script to run the application
 - `agenteam.log` — Rotating log file for the application
 - `archive/`, `backup/`, `projects/`, `ollama/`, `prompts/` — Supporting directories for archived code, backups, generated projects, Ollama models, and prompt templates
@@ -90,4 +90,4 @@ This document provides an overview of the main components and structure of the c
 
 ---
 
-For more details, see the main `README.md`, `README_IDE_INTEGRATION.md`, and `ENHANCEMENTS_SUMMARY.md` files.
+For more details, see the main `README.md`, `docs/README_IDE_INTEGRATION.md`, and `docs/ENHANCEMENTS_SUMMARY.md` files.
