@@ -5,3 +5,5 @@ prompts/
 .env
 backup/
 generated_project
+agenteam.log
+*.log

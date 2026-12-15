@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Run script for Multi-Agent AI Orchestration System
 
@@ -16,18 +17,18 @@ fi
 
 # Check dependencies
 echo "Checking dependencies..."
-if python check_dependencies.py; then
+if python3 check_dependencies.py; then
     echo "Dependencies check passed."
 else
     echo "Installing required packages..."
-    pip install -r requirements.txt
+    python3 -m pip install -r requirements.txt
     
     # Check again after installation
-    if python check_dependencies.py; then
+    if python3 check_dependencies.py; then
         echo "Dependencies installed successfully."
     else
         echo "Error: Failed to install all required dependencies."
-        echo "Please install them manually using: pip install -r requirements.txt"
+        echo "Please install them manually using: python3 -m pip install -r requirements.txt"
         exit 1
     fi
 fi
@@ -38,4 +39,4 @@ export USE_VSCODE=true
 # Run the application
 echo "Starting Multi-Agent AI Orchestration System with VSCode integration enabled..."
 cd ..
-python -m api_server.app
+python3 -m api_server.app

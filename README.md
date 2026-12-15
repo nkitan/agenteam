@@ -296,10 +296,10 @@ The system coordinates specialized AI agents using a task-based dependency resol
 ### Running in Development
 ```bash
 # Standard development server
-cd api_server && python app.py
+cd api_server && python3 app.py
 
 # With VSCode integration
-export USE_VSCODE=true && python app.py
+export USE_VSCODE=true && python3 app.py
 
 # Using the convenience script
 ./run.sh
