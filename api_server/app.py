@@ -8,8 +8,9 @@ codebase rather than text files.
 
 Note: This is version 3 of the application with enhanced IDE integration.
 
-To run the server:
-python app.py
+To run the server (from the repository root; app.py imports the api_server
+package, so running it inside api_server/ as a plain script fails):
+python3 -m api_server.app
 
 Environment variables (can be set in .env file):
 - FLASK_ENV: Set to "development" for development mode
@@ -959,12 +960,13 @@ if __name__ == '__main__':
     orchestrator = Orchestrator(llm_provider=llm_provider, project_root=project_root, use_vscode=use_vscode)
     
     # Start the server
+    host = os.environ.get("HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", 5000))
-    logger.info(f"Starting server on 0.0.0.0:{port}")
+    logger.info(f"Starting server on {host}:{port}")
     
     # Print VSCode URL if enabled
     if use_vscode:
         logger.info(f"VSCode URL: {orchestrator.vscode_url}")
         logger.info(f"Access VSCode directly at: http://localhost:{port}/vscode")
     
-    app.run(host='0.0.0.0', port=port, debug=True)
+    app.run(host=host, port=port, debug=True)

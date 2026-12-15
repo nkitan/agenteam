@@ -18,7 +18,11 @@ def check_package(package_name):
     Returns:
         bool: True if the package is installed, False otherwise
     """
-    spec = importlib.util.find_spec(package_name)
+    try:
+        spec = importlib.util.find_spec(package_name)
+    except (ImportError, AttributeError, ValueError):
+        # find_spec raises for dotted names whose parent is not importable
+        return False
     return spec is not None
 
 def main():
@@ -29,9 +33,12 @@ def main():
         "requests"
     ]
     
+    # Optional: provider SDKs, plus tiktoken (used for OpenAI token counts
+    # in llm_service.py; falls back to an estimate when absent).
     optional_packages = [
         "google.generativeai",
-        "openai"
+        "openai",
+        "tiktoken"
     ]
     
     missing_required = []
@@ -47,7 +54,7 @@ def main():
     
     print("\nChecking optional packages (needed depending on LLM provider)...")
     for package in optional_packages:
-        if check_package(package.split('.')[0]):
+        if check_package(package):
             print(f"✅ {package}")
         else:
             print(f"❌ {package}")
@@ -63,6 +70,8 @@ def main():
             print("For Google Gemini: pip install google-generativeai")
         if "openai" in missing_optional:
             print("For OpenAI: pip install openai")
+        if "tiktoken" in missing_optional:
+            print("For accurate OpenAI token counts: pip install tiktoken")
     
     if not missing_required and not missing_optional:
         print("\n✅ All packages are installed!")

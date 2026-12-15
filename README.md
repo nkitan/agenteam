@@ -54,8 +54,8 @@ A comprehensive Flask-based API server with a modern web GUI that orchestrates i
 
 1. **Clone the repository:**
    ```bash
-   git clone <repository-url>
-   cd <repository-directory>
+   git clone https://github.com/nkitan/agenteam.git
+   cd agenteam
    ```
 
 2. **Install Python dependencies:**
@@ -89,10 +89,12 @@ A comprehensive Flask-based API server with a modern web GUI that orchestrates i
 
 ### Running the Application
 
-1. **Start the Flask server:**
+1. **Start the Flask server** (from the repository root — `app.py` imports
+   the `api_server` package, so `python app.py` inside `api_server/` fails):
    ```bash
-   cd api_server
-   python app.py
+   python3 -m api_server.app
+   # or simply:
+   ./run.sh
    ```
 
 2. **Access the web interface:**
@@ -295,11 +297,11 @@ The system coordinates specialized AI agents using a task-based dependency resol
 
 ### Running in Development
 ```bash
-# Standard development server
-cd api_server && python3 app.py
+# Standard development server (from the repository root)
+python3 -m api_server.app
 
 # With VSCode integration
-export USE_VSCODE=true && python3 app.py
+USE_VSCODE=true python3 -m api_server.app
 
 # Using the convenience script
 ./run.sh
