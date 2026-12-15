@@ -187,11 +187,11 @@ agenteam/
 │       └── style.css         # CSS styles
 ├── projects/                  # Generated project storage
 ├── README.md                 # This documentation
-├── README_IDE_INTEGRATION.md # IDE integration details
-├── ENHANCEMENTS_SUMMARY.md   # Feature enhancement summary
-├── VSCODE_INTEGRATION.md     # VSCode integration guide
-├── CODEBASE_STRUCTURE.md     # Detailed architecture docs
-├── TODO.md                   # Development roadmap
+├── docs/README_IDE_INTEGRATION.md # IDE integration details
+├── docs/ENHANCEMENTS_SUMMARY.md   # Feature enhancement summary
+├── docs/VSCODE_INTEGRATION.md     # VSCode integration guide
+├── docs/CODEBASE_STRUCTURE.md     # Detailed architecture docs
+├── docs/TODO.md                   # Development roadmap
 └── run.sh                    # Quick start script
 ```
 
@@ -333,8 +333,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Support & Documentation
 
-- **Detailed Architecture**: See `CODEBASE_STRUCTURE.md`
-- **IDE Integration**: See `README_IDE_INTEGRATION.md`  
-- **VSCode Setup**: See `VSCODE_INTEGRATION.md`
-- **Feature Overview**: See `ENHANCEMENTS_SUMMARY.md`
-- **Development Roadmap**: See `TODO.md`
+- **Detailed Architecture**: See `docs/CODEBASE_STRUCTURE.md`
+- **IDE Integration**: See `docs/README_IDE_INTEGRATION.md`  
+- **VSCode Setup**: See `docs/VSCODE_INTEGRATION.md`
+- **Feature Overview**: See `docs/ENHANCEMENTS_SUMMARY.md`
+- **Development Roadmap**: See `docs/TODO.md`
